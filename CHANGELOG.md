@@ -2,6 +2,32 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.67.0 — 2026-11-30
+
+**The lesson browser: pull up any unit's lessons, from any period.** Croix, at 11:25 in HOWL Time: "Can you fix
+deckhand so that I can pull up the unit and lessons I am looking for". The lesson list from 7.66 only existed when a
+class with a course was in the room, so in HOWL Time, at Lunch, in 6th and after school the Slides card was just the
+empty paste box and the stage's ⋯ had no Lesson. It only showed the course of the class in the room, and finding a
+unit meant scrolling one long list. **Now:** **Pick a lesson** (on an empty Slides card), **⋯ → Lesson** on the
+stage and the ✎ row's lesson button work in every period, after school and on a weekend. The sheet has a **switch
+between Grade 7 Math and Grade 7 Accelerated** at the top and a **row of unit numbers** under it. Tap a unit and the
+list jumps to it. The highlighted number follows as you scroll, and when the sheet opens it is the unit of the lesson that is up. **Every lesson is listed**, so a lesson whose slides
+are not built yet reads "No slides" (grayed out, cannot be tapped) instead of being missing.
+**A lesson from another course, or with no class in the room, is up for now:** it goes on the slides and the toast
+says "10.03 up for now". It ends at the next bell (one put up before school ends when the first class starts; one put
+up after school lasts the evening). The stage's Lesson reads "10.03 · for now", and the sheet's top line **Done with
+10.03** puts it away. If that course's classes are not already on that lesson today, the toast offers **Keep for
+today**, which makes it that course's lesson for the rest of the day (the same as choosing it in one of its classes),
+with Undo. Choosing from the class's own course works as in 7.66 (for today, Stay 1 day behind, today's line goes
+back to the calendar), and tapping the class's own lesson ends a look.
+**The calls made:** a lesson from the other course never changes that course's day by itself. It is "for now" and is
+kept in memory only, never in the browser's storage, the board's settings, the card's link or an export, so a lesson
+pulled up during HOWL Time cannot follow a class it was not meant for. Keeping it is one tap, offered and never
+assumed. The sheet opens on the course of the lesson that is up, else the class's own course, else the one last
+looked at. Over `file://` there is still no list.
+**Also:** the sheet now opens with a whole line under the unit's name. Near the end of the list the scroll stopped
+short of where it was aimed and half a line showed there (in 7.66 too).
+
 ## 7.66.0 — 2026-11-16
 
 **The lesson list: pick which lesson's slides are up.** Croix: "Deckhand pulled up today's slide, good, but I'm a

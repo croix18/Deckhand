@@ -67,7 +67,7 @@ const picked = page => page.evaluate(() => { try { return JSON.parse(localStorag
 const noSlidesSaved = page => page.evaluate(() => JSON.stringify(window.Deckhand.config).indexOf("/slides/") === -1);
 /* the list as it reads: "# unit" lines, and "code | title | date or Today | on" */
 const listed = page => page.evaluate(() => [...document.querySelectorAll("#lsPop .lsBody > *")].map(e => e.classList.contains("lsUnit") ? "# " + e.textContent :
-  [e.querySelector(".lsTag").textContent, e.querySelector(".lsLbl").textContent, (e.querySelector(".lsNow") || e.querySelector(".lsDate")).textContent, e.getAttribute("aria-pressed") === "true" ? "on" : ""].join(" | ")));
+  [e.querySelector(".lsTag").textContent, e.querySelector(".lsLbl").textContent, (e.querySelector(".lsNow") || e.querySelector(".lsDate") || e.querySelector(".lsNo")).textContent, e.getAttribute("aria-pressed") === "true" ? "on" : ""].join(" | ")));
 const row = (page, d) => page.locator('#lsPop .lsRow[data-d="' + d + '"]');
 const toast = page => page.evaluate(() => { const t = document.getElementById("undoToast"); if (!t || t.hidden) return null; const b = t.querySelector("button"); return t.querySelector("span").textContent + (b.hidden ? "" : " [" + b.textContent + "]"); });
 const shown = (page, label, dk) => page.evaluate(([l, d]) => window.Deckhand.pacing.shownFor(l, d), [label, dk]);
@@ -97,7 +97,8 @@ test.describe("v7.66 the lesson list", () => {
       "10.08 | Solving Real-World Problems With Two-Step Equations | Today | on",
       "10.09+10 | Writing and Solving Two-Step Equations From Real-World Contexts | Nov 17 | ",
       "# Unit 13 · Numerical and Categorical Data",
-      "13.01 | Effects of Outliers | Nov 30 | "
+      "13.01 | Effects of Outliers | Nov 30 | ",
+      "13.02+03 | Justifying and Choosing Measures of Center and Spread | No slides | "   // v7.67: a lesson whose slides are not built is listed (and cannot be chosen)
     ]);
     await expect(page.locator("#lsPop .lsFoot")).toBeHidden();           // on the calendar: nothing to stay on
     // the line that is up changes nothing
@@ -260,7 +261,7 @@ test.describe("v7.66 the lesson list", () => {
     await expect.poll(() => embSrc(page)).toBe(baseURL + "a7/slides/T-B1/");
   });
 
-  test("@http the ✎ row names the lesson and opens the list; Today's lesson off, a card with its own deck and a class with no course have no list; the reason line follows the class", async ({ page, dh, baseURL }) => {
+  test("@http the ✎ row names the lesson and opens the list; Today's lesson off and a card with its own deck have no list (since v7.67 a class with no course has it: a look); the reason line follows the class", async ({ page, dh, baseURL }) => {
     await site(page, baseURL, seeded(dh));
     await boot(page, dh, "#t=2026-11-17T09:40");                         // 1st period, the test day
     await page.click(".w-embed .wEdit");
@@ -293,7 +294,7 @@ test.describe("v7.66 the lesson list", () => {
     await page.waitForTimeout(400);
     await page.evaluate(() => { window.Deckhand.settle.reset(); window.Deckhand.canvas.unfocus(); });
     await expect(page.locator(".w-embed .embWhy")).toBeHidden({ timeout: 9000 });
-    await expect(page.locator(".w-embed .embPick")).toBeHidden();
+    await expect(page.locator(".w-embed .embPick")).toBeVisible();      // v7.67: HOWL Time has the list too (any course, as a look)
     ok(!(await page.evaluate(() => window.Deckhand.pacing.canPick("HOWL Time"))) && (await page.evaluate(() => window.Deckhand.pacing.canPick("3rd"))), "canPick");
     ok((await page.evaluate(() => window.Deckhand.pacing.pickList("HOWL Time", "2026-11-17"))) === null, "a list for a class with no course");
     // the list is the class's it was opened for: when the next class comes in, it goes

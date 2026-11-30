@@ -10,7 +10,7 @@ or from the hosted copy at **https://croix18.github.io/Deckhand/**.
 
 ## The one file that matters
 
-**`Deckhand.html`** — the current release (v7.66.0; the name is version-free since 7.0, `Deckhand_v6.html` forwards to it). Everything — HTML, CSS, JS — lives
+**`Deckhand.html`** — the current release (v7.67.0; the name is version-free since 7.0, `Deckhand_v6.html` forwards to it). Everything — HTML, CSS, JS — lives
 in this one file. No build step, no install, no accounts. That includes **Nib** (croix18/Nib, the handwriting-to-math
 engine of the Board), which reads the Sketch Pad and the pen: `python3 tools/vendor_nib.py` puts in the engine the
 Windmill kit carries (`../Windmill/nib/nib.js`), or the one at the path given.
@@ -42,6 +42,13 @@ Slides card's ✎ row, or **Pick a lesson** on a card with no slides that day) o
 lessons; a tap puts one up for the rest of the day for every class of that course, and **Stay 1 day
 behind** keeps the plan shifted on the class days after, until today's line is tapped or the
 calendar is re-dated. The choice is kept in the browser (`deckhand.lessonPick`), never in the board.
+
+Since v7.67 the list is a lesson browser and opens in any period (HOWL Time, Lunch, 6th, after
+school). Croix: "Can you fix deckhand so that I can pull up the unit and lessons I am looking for."
+It switches between the two courses and jumps to a unit by its number, and it lists every lesson,
+with "No slides" where none are built yet. A lesson from the other course, or one chosen with no class in
+the room, is up **for now**. It ends at the next bell, and **Keep for today** in its toast makes
+it that course's lesson for the day.
 
 `docs/HANDOFF.md` is the project memory — every version's story, the design rules, the
 known constraints (YouTube Error 153 over `file://`, the iframe drag shield,

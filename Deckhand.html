@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.66.0",
+  "appVersion": "7.67.0",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -891,6 +891,27 @@
   .lsRow[aria-pressed="true"] .lsDate{color:var(--navy);}
   .lsRow[aria-pressed="true"] .lsNow{background:var(--white);}
   .lsRow:focus-visible, .lsKeep:focus-visible{outline:3px solid var(--navy); outline-offset:-3px;}
+  /* v7.67 the lesson browser: the course switch (the name pill, two of them), the unit strip, the way back from a
+     look, and a lesson whose slides are not built yet. Touch targets 44px; the pills look as small as the name did. */
+  .lsName[hidden], .lsCourses[hidden], .lsUnits[hidden], .lsBack[hidden]{display:none;}
+  .lsCourses{display:flex; align-items:center; gap:2px; min-width:0; flex:0 1 auto;}
+  .lsC{display:block; flex:0 1 auto; min-width:0; height:44px; padding:0 14px; border:7px solid transparent; border-left-width:0; border-right-width:0; background-clip:padding-box;
+    border-radius:999px; background-color:transparent; color:var(--navy); font:inherit; font-size:15px; font-weight:700; line-height:30px; opacity:.62;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;}
+  .lsC[aria-pressed="true"]{font-weight:900; color:var(--teal); background-color:var(--paleturq); opacity:1;}
+  @media (hover:hover){ .lsC[aria-pressed="false"]:hover{opacity:1; background-color:var(--cream);} }
+  .lsUnits{flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:4px; padding:0 2px 4px;}
+  .lsUnitsCap{flex:none; font-weight:900; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--teal); padding:0 6px 0 10px;}
+  .lsU{flex:none; min-width:44px; height:44px; padding:0 8px; border:0; border-radius:12px; background:var(--cream); color:var(--navy);
+    font:inherit; font-size:16px; font-weight:900; font-variant-numeric:tabular-nums; cursor:pointer;}
+  @media (hover:hover){ .lsU[aria-pressed="false"]:hover{background:var(--paleturq);} }
+  .lsU[aria-pressed="true"]{background:var(--turq); color:var(--navy);}
+  .lsBack{flex:none; display:block; width:100%; min-height:48px; padding:0 12px; border:0; border-bottom:2px solid var(--grid); border-radius:0; background:transparent;
+    color:var(--teal); font:inherit; font-size:16px; font-weight:700; text-align:left; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  @media (hover:hover){ .lsBack:hover{background:var(--cream);} }
+  .lsC:focus-visible, .lsU:focus-visible, .lsBack:focus-visible{outline:3px solid var(--navy); outline-offset:-3px;}
+  .lsRow.lsNone .lsTag, .lsRow.lsNone .lsLbl{opacity:.55;}
+  .lsNo{flex:none; font-weight:700; font-size:12px; color:var(--teal); opacity:.75; white-space:nowrap;}
   /* the last line is a switch: this pace on the next class days too */
   .lsFoot{flex:none; padding-top:6px; border-top:2px solid var(--grid);}
   .lsFoot[hidden]{display:none;}
@@ -16380,7 +16401,7 @@ var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.66.0",
+  appVersion: "7.67.0",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -26533,9 +26554,11 @@ function makeEmbed(host, wcfg){
   }
   /* v7.66: is there a list of lessons for the class in the room? (Today's lesson on, the site's calendars here,
      a course for that class, and slides in it) */
+  /* v7.67 (Croix: "Can you fix deckhand so that I can pull up the unit and lessons I am looking for"): any course
+     with slides can be browsed, whatever class is (or is not) in the room — HOWL Time, 6th, after school */
   function canPick(){
     if (!wcfg.today) return false;
-    try { return Pacing.canPick(resolvedPeriod()); } catch(e){ return false; }
+    try { return Pacing.canBrowse(); } catch(e){ return false; }
   }
   function openPicker(){
     if (!canPick()) return;
@@ -26825,7 +26848,8 @@ function makeEmbed(host, wcfg){
     rebuild: render,
     resync: function(){},
     today: function(){ return todayLive ? lastShown : null; },   // v7.63 (tests): today's lesson, when it is up
-    /* v7.66: the stage's ⋯ asks whether this card has a lesson list, and what is up: {tag, how, off} | null */
+    /* v7.66: the stage's ⋯ asks whether this card has a lesson list, and what is up: {tag, how, off} | null
+       (v7.67: how "look" — a lesson up for now) */
     lesson: function(){
       if (!canPick()) return null;
       var t = todayInfo();
@@ -29070,6 +29094,7 @@ var Canvas = (function(){
     if (li){
       var said = li.tag ? [li.tag] : [];
       if (li.how === "pace"){ try { said.push(Pacing.paceWords(li.off)); } catch(e){} }
+      else if (li.how === "look") said.push("for now");              // v7.67: a lesson up for now (it ends at the bell)
       lb.querySelector(".stageSub").textContent = said.join(" \u00b7 ");
     }
     if (emb){
@@ -34667,7 +34692,17 @@ var Keys = (function(){
    and anchors, the lessons around the pick as [day, slides] — it holds while those lessons are still on
    those days, so a plan that has been re-dated to follow the class ends it. The lessons copy gains each
    day's code and unit and the course's name and unit names (the list's words). shownFor is what the card
-   shows; lessonFor stays the calendar's own answer. */
+   shows; lessonFor stays the calendar's own answer.
+   v7.67 (Croix: "Can you fix deckhand so that I can pull up the unit and lessons I am looking for"): the list
+   only existed for a class whose period has a course, so HOWL Time, Lunch, 6th and after school had none; it
+   showed that class's course only; and it was one long scroll by date. Now any course with slides can be
+   browsed (courseList, browse), by unit, with the lessons whose slides are not built listed too. A lesson
+   taken from another course, or with no class in the room, is a LOOK: one lesson up for now, in memory only
+   (never localStorage, cfg or an export) — it lasts while the day and the room (roomKey: in a block or out of
+   one, and which) stay what they were when it was set, so a look set during HOWL Time or a class ends at the
+   bell, one set before school ends when the first class starts, one set after school lasts the day. While it
+   is in effect shownFor answers it for every class. pickCourse stores a course's pick without a class label
+   ("Keep for today"). */
 var Pacing = (function(){
   /* the paths Croix's site publishes each course's calendar at (same origin, relative);
      "on" / "acc" are Cadence's class ids (7th on-level, 7th accelerated) */
@@ -34826,6 +34861,11 @@ var Pacing = (function(){
     } catch(e){ return null; }
   }
   function hasLessons(){ return web() && !!readLessons(); }
+  /* v7.67: a course by its id ("on" / "acc") → {course, src}, or null */
+  function srcOf(course){
+    for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i].course === course) return { course: SOURCES[i].course, src: SOURCES[i].src };
+    return null;
+  }
 
   /* ---- v7.66: which lesson (see the note at the top of this module) ---- */
   /* a day's slides page on THIS origin, under /<src>/ — or null */
@@ -34847,7 +34887,9 @@ var Pacing = (function(){
     var hit = memo && memo.get(co); if (hit) return hit;
     var ds = (Array.isArray(co.days) ? co.days : []).filter(function(x){ return x && typeof x.d === "string"; });
     hit = { classDays: ds.filter(function(x){ return x.kind !== "no-class"; }),          // the days the class meets
-            decks: ds.filter(function(x){ return !!slidesURL(c.src, x.slides); }) };      // the lessons that have slides
+            decks: ds.filter(function(x){ return !!slidesURL(c.src, x.slides); }),        // the lessons that have slides
+            /* v7.67: every lesson, built or not — the decks and the lesson days whose slides are not there yet */
+            all: ds.filter(function(x){ return !!slidesURL(c.src, x.slides) || x.kind === "lesson"; }) };
     if (memo) memo.set(co, hit);
     return hit;
   }
@@ -34917,8 +34959,13 @@ var Pacing = (function(){
   function resolve(label, dk){
     if (!web()) return null;
     var c = courseFor(label); if (!c) return null;
-    var co = readLessons().courses[c.course];
-    if (!co || !Array.isArray(co.days)) return null;
+    return resolveCourse(c, dk);
+  }
+  /* v7.67: the same, by course (a class label is only ever the way to its course) */
+  function resolveCourse(c, dk){
+    if (!web() || !c) return null;
+    var Ls = readLessons(), co = Ls && Ls.courses && Object.prototype.hasOwnProperty.call(Ls.courses, c.course) ? Ls.courses[c.course] : null;
+    if (!co || typeof co !== "object" || !Array.isArray(co.days)) return null;
     var cal = entryOn(co, dk), day = cal, how = "calendar", off = 0, rec = pickRec(c.course);
     if (rec && rec.keep){
       /* a day with no class has nothing to be behind on: the calendar's own answer */
@@ -34935,10 +34982,95 @@ var Pacing = (function(){
   function canKeep(r){
     return r.how === "pick" && typeof r.off === "number" && r.off !== 0 && Math.abs(r.off) <= MAXOFF && !!r.cal && r.cal.kind !== "no-class";
   }
+  /* ---- v7.67: a look — one lesson up for now, from any course, whatever class is (or is not) in the room ----
+     Croix: "Can you fix deckhand so that I can pull up the unit and lessons I am looking for" — at 11:25, in HOWL
+     Time, there was no list at all: it was only for a class whose period has a course. A look is memory only (this
+     variable: never localStorage, cfg or an export) and lasts while the day and the room are what they were. */
+  var lookRec = null;                            // {course, d, slides, dk, key}
+  /* where the bell has the room: "in:<label>" inside a block, "out:<label>" between or outside them (the class
+     coming next, or "" when there is none) — a look ends when this changes */
+  function roomKey(){
+    try {
+      var st = Bell.statusAt(now());
+      if (!st || typeof st !== "object") return "out:";
+      var lb = st.type === "in" || st.type === "next" ? st.label : st.type === "passing" ? st.next : "";
+      return (st.type === "in" ? "in:" : "out:") + (typeof lb === "string" ? lb : "");
+    } catch(e){ return "out:"; }
+  }
+  /* the look in effect: {c, co, day} — or null, and an expired one is dropped (no event: this is a read) */
+  function lookDay(){
+    if (!lookRec) return null;
+    try {
+      var r = lookRec, c = srcOf(r.course), Ls = web() ? readLessons() : null;
+      var co = c && Ls && Ls.courses && Object.prototype.hasOwnProperty.call(Ls.courses, c.course) ? Ls.courses[c.course] : null;
+      var t = co && typeof co === "object" && Array.isArray(co.days) ? entryOn(co, r.d) : null;
+      if (t && dateKey(now()) === r.dk && roomKey() === r.key && t.slides === r.slides && slidesURL(c.src, t.slides)) return { c: c, co: co, day: t };
+    } catch(e){}
+    lookRec = null;
+    return null;
+  }
+  /* {course, src, d, tag, label, url} | null */
+  function looking(){
+    try {
+      var k = lookDay(); if (!k) return null;
+      return { course: k.c.course, src: k.c.src, d: k.day.d, tag: tagOf(k.day),
+               label: typeof k.day.label === "string" ? k.day.label.slice(0, 120) : "", url: slidesURL(k.c.src, k.day.slides) };
+    } catch(e){ return null; }
+  }
+  function look(course, d){
+    try {
+      if (!web() || !isDay(d)) return false;
+      var c = srcOf(course), Ls = readLessons(); if (!c || !Ls) return false;
+      var co = Object.prototype.hasOwnProperty.call(Ls.courses, c.course) ? Ls.courses[c.course] : null;
+      var t = co && typeof co === "object" && Array.isArray(co.days) ? entryOn(co, d) : null;
+      if (!t || !slidesURL(c.src, t.slides)) return false;
+      lookRec = { course: c.course, d: t.d, slides: t.slides, dk: dateKey(now()), key: roomKey() };
+      try { document.dispatchEvent(new CustomEvent("deckhand:lessons")); } catch(e){}
+      return true;
+    } catch(e){ return false; }
+  }
+  function unlook(){
+    var had = false;
+    try { had = !!lookDay(); } catch(e){}
+    lookRec = null;
+    if (had){ try { document.dispatchEvent(new CustomEvent("deckhand:lessons")); } catch(e){} }
+    return had;
+  }
+  /* v7.67: the courses that have at least one lesson with slides, in SOURCES order: [{course, src, name}] */
+  function courseList(){
+    var out = [];
+    try {
+      if (!web()) return out;
+      var Ls = readLessons(); if (!Ls) return out;
+      SOURCES.forEach(function(s){
+        var co = Object.prototype.hasOwnProperty.call(Ls.courses, s.course) ? Ls.courses[s.course] : null;
+        if (!co || typeof co !== "object" || !Array.isArray(co.days)) return;
+        var c = { course: s.course, src: s.src };
+        if (!lists(c, co).decks.length) return;
+        var nm = typeof co.name === "string" && co.name.trim() ? co.name.trim().slice(0, 40) : s.src.toUpperCase();
+        out.push({ course: s.course, src: s.src, name: nm });
+      });
+    } catch(e){ return []; }
+    return out;
+  }
+  function canBrowse(){ try { return web() && courseList().length > 0; } catch(e){ return false; } }
+  /* v7.67: what a course's classes show on a day by the calendar, a pick or a pace (never a look): the day, or null */
+  function courseShown(course, dk){
+    try {
+      var r = resolveCourse(srcOf(course), dk); if (!r || !r.day) return null;
+      return { d: r.day.d, slides: typeof r.day.slides === "string" ? r.day.slides : null, how: r.how };
+    } catch(e){ return null; }
+  }
   /* what the Slides card shows for a class on a day: {course, src, d, label, kind, url|null, tag, how, off}, or
-     null when the class has no course, or the calendar has no such day and nothing was chosen */
+     null when the class has no course, or the calendar has no such day and nothing was chosen.
+     v7.67: a look in effect (on its own day) is what every card shows: how "look", whatever the label (or none). */
   function shownFor(label, dk){
     try {
+      var k = lookRec ? lookDay() : null;
+      if (k && dk === lookRec.dk){
+        return { course: k.c.course, src: k.c.src, d: k.day.d, label: typeof k.day.label === "string" ? k.day.label.slice(0, 120) : "",
+                 kind: typeof k.day.kind === "string" ? k.day.kind : "", url: slidesURL(k.c.src, k.day.slides), tag: tagOf(k.day), how: "look", off: 0 };
+      }
       var r = resolve(label, dk); if (!r) return null;
       if (!r.day && r.how === "calendar") return null;
       var d = r.day;
@@ -34947,7 +35079,7 @@ var Pacing = (function(){
                url: d ? slidesURL(r.c.src, d.slides) : null, tag: tagOf(d), how: r.how, off: r.off };
     } catch(e){ return null; }
   }
-  /* is there a list to choose from for this class? */
+  /* is there a list to choose from for this class? (the class's own course; v7.67: the card asks canBrowse) */
   function canPick(label){
     try {
       if (!web()) return false;
@@ -34958,28 +35090,56 @@ var Pacing = (function(){
   }
   /* the list: every lesson with slides, in the calendar's order — and today's own day and the day in effect
      when they have none (a test, a review), so "today" is always a line to go back to.
-     {course, src, name, how, off, keep, canKeep, words, rows:[{d, tag, label, unit, unitName, lesson, today, on}]} */
+     {course, src, name, how, off, keep, canKeep, words, rows:[{d, tag, label, unit, unitName, lesson, today, on}]}
+     v7.67: browse(course, …) for the room's own course (null when the class has no course) */
   function pickList(label, dk){
     try {
-      var r = resolve(label, dk); if (!r) return null;
-      var c = r.c, co = r.co, L = lists(c, co).decks;
-      if (!L.length) return null;
-      var all = L.slice();
-      if (r.cal && all.indexOf(r.cal) === -1) all.push(r.cal);
-      if (r.day && all.indexOf(r.day) === -1) all.push(r.day);
-      if (!r.cal) all.push({ d: dk, kind: "", label: "", slides: null });      // a day the calendar does not have (a weekend)
+      var c = courseFor(label); if (!c) return null;
+      return browse(c.course, label, dk);
+    } catch(e){ return null; }
+  }
+  /* v7.67: the sheet's data for ANY course. mine = the class in the room is this course's: then the rows, the
+     pace and the switch are its own (as pickList always gave); otherwise the course's lessons by the calendar,
+     its day for dk marked today (only to say so). Every lesson is a row — one whose slides are not built is
+     lesson:false, built:false. cur = the day in effect for the room's class; on = what is actually up (the
+     look's row while there is one). units = the rows' units, in the calendar's order, with their names.
+     {course, src, name, mine, how, off, keep, canKeep, words, look, units:[{unit, name}],
+      rows:[{d, tag, label, unit, unitName, lesson, built, today, cur, on}]} | null */
+  function browse(course, label, dk){
+    try {
+      if (!web()) return null;
+      var c = srcOf(course), Ls = readLessons(); if (!c || !Ls) return null;
+      var co = Object.prototype.hasOwnProperty.call(Ls.courses, c.course) ? Ls.courses[c.course] : null;
+      if (!co || typeof co !== "object" || !Array.isArray(co.days)) return null;
+      var ls = lists(c, co);
+      if (!ls.decks.length) return null;
+      var mc = courseFor(label), mine = !!mc && mc.course === c.course;
+      var r = mine ? resolveCourse(c, dk) : null;
+      if (mine && !r) return null;
+      var all = ls.all.slice();
+      if (mine){
+        if (r.cal && all.indexOf(r.cal) === -1) all.push(r.cal);
+        if (r.day && all.indexOf(r.day) === -1) all.push(r.day);
+        if (!r.cal) all.push({ d: dk, kind: "", label: "", slides: null });    // a day the calendar does not have (a weekend)
+      }
       all.sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+      var k = lookDay(), lk = k && k.c.course === c.course ? k.day : null;
       var names = co.units && typeof co.units === "object" ? co.units : {};
+      var units = [], seen = {};
       var rows = all.map(function(x){
         var un = isUnit(x.unit) ? x.unit : null, nm = un !== null && Object.prototype.hasOwnProperty.call(names, un) ? names[un] : "";
+        nm = typeof nm === "string" ? nm.slice(0, 60) : "";
+        if (un !== null && !seen[un]){ seen[un] = true; units.push({ unit: un, name: nm }); }
+        var has = !!slidesURL(c.src, x.slides);
+        var cur = mine ? (r.day ? x === r.day : (r.how === "calendar" && x.d === dk)) : false;
         return { d: x.d, tag: tagOf(x), label: typeof x.label === "string" ? x.label.slice(0, 120) : "",
-                 unit: un, unitName: typeof nm === "string" ? nm.slice(0, 60) : "",
-                 lesson: !!slidesURL(c.src, x.slides), today: x.d === dk,
-                 on: r.day ? x === r.day : (r.how === "calendar" && x.d === dk) };
+                 unit: un, unitName: nm, lesson: has, built: has || x.kind !== "lesson",    // (only a lesson can be unbuilt)
+                 today: x.d === dk, cur: cur, on: k ? (!!lk && x.d === lk.d && x.slides === lk.slides) : cur };
       });
-      var ck = canKeep(r);
-      return { course: c.course, src: c.src, name: typeof co.name === "string" ? co.name.slice(0, 40) : "", how: r.how, off: r.off,
-               keep: r.how === "pace", canKeep: ck, words: r.how === "pace" || ck ? paceWords(r.off) : "", rows: rows };
+      var ck = mine ? canKeep(r) : false;
+      return { course: c.course, src: c.src, name: typeof co.name === "string" ? co.name.slice(0, 40) : "", mine: mine,
+               how: mine ? r.how : "calendar", off: mine ? r.off : 0, keep: mine && r.how === "pace", canKeep: ck,
+               words: mine && (r.how === "pace" || ck) ? paceWords(r.off) : "", look: looking(), units: units, rows: rows };
     } catch(e){ return null; }
   }
   /* choose a course's lesson for today: d = that lesson's own day on the calendar. Today's own day (or null)
@@ -34988,7 +35148,17 @@ var Pacing = (function(){
     try {
       if (!web()) return false;
       var c = courseFor(label); if (!c) return false;
-      var co = readLessons().courses[c.course], rec = null, before = pickRec(c.course);
+      return pickCourse(c.course, dk, d);
+    } catch(e){ return false; }
+  }
+  /* v7.67: the same by course — "Keep for today" from a look, with no class of that course in the room */
+  function pickCourse(course, dk, d){
+    try {
+      if (!web() || !isDay(dk)) return false;
+      var c = srcOf(course), Ls = readLessons(); if (!c || !Ls) return false;
+      var co = Object.prototype.hasOwnProperty.call(Ls.courses, c.course) ? Ls.courses[c.course] : null;
+      if (!co || typeof co !== "object" || !Array.isArray(co.days)) return false;
+      var rec = null, before = pickRec(c.course);
       if (d && d !== dk){
         var t = entryOn(co, d);
         if (!t || !slidesURL(c.src, t.slides)) return false;
@@ -35032,6 +35202,8 @@ var Pacing = (function(){
     refresh: refresh, wanted: wanted, read: read, codes: codes, parse: parse,
     lessons: lessons, readLessons: readLessons, courseFor: courseFor, lessonFor: lessonFor, hasLessons: hasLessons,   // v7.63
     shownFor: shownFor, canPick: canPick, pickList: pickList, pick: pick, restorePick: restorePick, keep: keep, paceWords: paceWords,   // v7.66
+    courseList: courseList, canBrowse: canBrowse, browse: browse, look: look, unlook: unlook, looking: looking,   // v7.67
+    pickCourse: pickCourse, courseShown: courseShown, roomKey: roomKey,                                         // v7.67
     SOURCES: SOURCES
   };
 })();
@@ -35046,17 +35218,28 @@ var Pacing = (function(){
    same switch as the sheet's last line. Nothing here touches the card's saved link or the board's config:
    the choice is Pacing's (localStorage["deckhand.lessonPick"]). On the stage the sheet stands on the pen's
    side, like the name picker and the comment cards; it holds the keys while it is up (Escape or the clicker
-   puts it away), and a tap outside it closes it without reaching the slide. */
+   puts it away), and a tap outside it closes it without reaching the slide.
+   v7.67 — the lesson browser. Croix: "Can you fix deckhand so that I can pull up the unit and lessons I am
+   looking for" (11:25, HOWL Time). The list only existed for a class whose period has a course, so HOWL Time,
+   Lunch, 6th and after school had none; it showed one course; and a unit was found only by scrolling one long
+   list. Now: a switch between the courses (`view`), a strip of unit chips that jump to their unit and follow
+   the scroll, every lesson listed (one whose slides are not built reads "No slides"), and a lesson from a
+   course that is not the room's class's is a look (Pacing.look: up for now, memory only, ends at the bell) —
+   its toast offers "Keep for today" for that course, and "Done with …" at the top of the sheet puts it away. */
 var LessonPick = (function(){
   var pop = null, scrim = null, nameEl = null, bodyEl = null, foot = null, keepBtn = null;
+  var coursesEl = null, unitsEl = null, backBtn = null;   // v7.67
   var open = false, ctx = null, openedAt = 0;
+  var view = null, lastView = null;              // v7.67: the course on the sheet; the one last looked at this session
+  var pinned = null, setAt = -1, rafId = 0, coursesSig = null;   // v7.67: the unit strip (a tapped chip stays pressed until a scroll by hand; setAt = where the sheet itself last put the list)
   var HOLD_MS = 350;                             // it comes up under the finger that asked for it: a double tap's second half picks nothing
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function md(dk){ var m = +dk.slice(5, 7), d = +dk.slice(8, 10); return (MON[m - 1] || "") + " " + d; }
   /* the class the sheet was opened for: the list and every tap on it are that class's course, whatever the
-     bell does meanwhile (a line is a day, and the other course has a lesson on the same day) */
+     bell does meanwhile (a line is a day, and the other course has a lesson on the same day).
+     v7.67: null when no class is in the room (HOWL Time, after school) */
   function period(){ return ctx ? ctx.label : null; }
-  function moved(){ try { return !!ctx && ctx.live() !== ctx.label; } catch(e){ return true; } }
+  function moved(){ try { return !!ctx && (ctx.live() || null) !== ctx.label; } catch(e){ return true; } }
   function span(cls, text){ var s = document.createElement("span"); s.className = cls; s.textContent = text; return s; }
   function ensure(){
     if (pop) return;
@@ -35064,12 +35247,16 @@ var LessonPick = (function(){
     pop = document.createElement("div"); pop.id = "lsPop"; pop.hidden = true; pop.tabIndex = -1;
     pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Lessons");
     pop.innerHTML =
-      '<div class="lsHead"><span class="lsName"></span><button type="button" class="ccLogX lsX" aria-label="Close">&#x2715;</button></div>' +
-      '<div class="lsBody" role="group" aria-label="Lessons with slides"></div>' +
+      '<div class="lsHead"><span class="lsName"></span><div class="lsCourses" role="group" aria-label="Course" hidden></div>' +
+        '<button type="button" class="ccLogX lsX" aria-label="Close">&#x2715;</button></div>' +
+      '<div class="lsUnits" role="group" aria-label="Units" hidden></div>' +                       // v7.67
+      '<button type="button" class="lsBack" hidden></button>' +                                     // v7.67: put a look away
+      '<div class="lsBody" role="group" aria-label="Lessons"></div>' +
       '<div class="lsFoot" hidden><button type="button" class="lsKeep" role="switch" aria-checked="false"><span class="lsKeepLbl"></span><span class="lsSw" aria-hidden="true"></span></button></div>';
     document.body.appendChild(scrim); document.body.appendChild(pop);
     nameEl = pop.querySelector(".lsName"); bodyEl = pop.querySelector(".lsBody");
     foot = pop.querySelector(".lsFoot"); keepBtn = pop.querySelector(".lsKeep");
+    coursesEl = pop.querySelector(".lsCourses"); unitsEl = pop.querySelector(".lsUnits"); backBtn = pop.querySelector(".lsBack");
     wireButton(pop.querySelector(".lsX"), function(){ show(false); });
     wireButton(keepBtn, function(){
       var p = period(); if (!p || held()) return;
@@ -35077,6 +35264,22 @@ var LessonPick = (function(){
       try { Pacing.keep(p, dateKey(now()), on); } catch(e){}
       paint(false);
     });
+    /* v7.67: Done with <tag> — the look goes; the card is the class's own lesson again (or its own deck) */
+    wireButton(backBtn, function(){
+      if (held()) return;
+      show(false);
+      try { Pacing.unlook(); } catch(e){}
+    });
+    /* v7.67: the pressed unit follows the list — the unit of the first line at the top (rAF-throttled); the
+       scroll a jump itself causes is not the teacher's (it lands where the sheet put it), so a tapped chip stays pressed */
+    bodyEl.addEventListener("scroll", function(){
+      if (rafId) return;
+      rafId = requestAnimationFrame(function(){
+        rafId = 0;
+        if (!open || Math.abs(bodyEl.scrollTop - setAt) <= 1) return;   // the sheet's own jump, not a hand
+        setAt = -1; pinned = null; paintUnits();
+      });
+    }, { passive: true });
     pop.addEventListener("pointerdown", function(e){ e.stopPropagation(); });   // taps stay in the sheet
     /* a tap anywhere else puts it away — on the click, so the cover is still there when the finger lifts
        and the tap cannot land on the slide underneath */
@@ -35087,12 +35290,93 @@ var LessonPick = (function(){
     try { on = Alarm.isOn(); } catch(e){}
     return !c.contains("landing") && !c.contains("inking") && !c.contains("zooming") && !on;
   }
+  /* v7.67: the course a fresh sheet shows — the look's, the room's class's, the last one looked at, the first */
+  function startView(label){
+    var cl = [], has = function(c){ return !!c && cl.some(function(x){ return x.course === c; }); };
+    try { cl = Pacing.courseList(); } catch(e){}
+    if (!cl.length) return null;
+    var lk = null, mc = null;
+    try { lk = Pacing.looking(); } catch(e){}
+    if (lk && has(lk.course)) return lk.course;
+    try { mc = label ? Pacing.courseFor(label) : null; } catch(e){}
+    if (mc && has(mc.course)) return mc.course;
+    if (has(lastView)) return lastView;
+    return cl[0].course;
+  }
+  /* v7.67: a unit's first line, right under its heading (a heading is sticky: its offsetTop is where it is
+     stuck, not where it belongs — the line's own offsetTop is the truth) */
+  function headOf(rowEl){
+    var h = rowEl && rowEl.previousElementSibling;
+    return h && h.classList.contains("lsUnit") ? h.offsetHeight : 0;
+  }
+  function setTop(y){ bodyEl.scrollTop = Math.max(0, y); setAt = bodyEl.scrollTop; }   // (read back: the browser clamps it)
+  function jump(unit){
+    var first = bodyEl.querySelector('.lsRow[data-unit="' + String(unit) + '"]');
+    if (!first) return;
+    pinned = String(unit);
+    setTop(first.offsetTop - headOf(first));
+    paintUnits();
+  }
+  /* the unit of the first line at (or under) the top edge, below the stuck heading */
+  function unitAtTop(){
+    var rows = bodyEl.querySelectorAll(".lsRow"), heads = bodyEl.querySelectorAll(".lsUnit"), last = null;
+    var hh = heads.length ? heads[heads.length > 1 ? 1 : 0].offsetHeight : 0, y = bodyEl.scrollTop + hh;
+    for (var i = 0; i < rows.length; i++){
+      var u = rows[i].dataset.unit || last;
+      if (rows[i].offsetTop + rows[i].offsetHeight / 2 > y) return u;
+      last = u;
+    }
+    return last;
+  }
+  function paintUnits(){
+    if (!unitsEl || unitsEl.hidden) return;
+    var on = pinned !== null ? pinned : unitAtTop();
+    unitsEl.querySelectorAll(".lsU").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.unit === on ? "true" : "false"); });
+  }
   /* the list for the card's class, as it stands now; `place` scrolls the line that is up into the middle */
   function paint(place){
-    var p = period(), L = null;
-    try { L = p ? Pacing.pickList(p, dateKey(now())) : null; } catch(e){}
+    var p = period(), dk = dateKey(now()), L = null, cl = [];
+    try { cl = Pacing.courseList(); } catch(e){}
+    try { L = view ? Pacing.browse(view, p, dk) : null; } catch(e){}
     if (!L){ show(false); return; }
+    /* v7.67: two courses → a switch between them; one → its name, as before */
+    var many = cl.length > 1;
     nameEl.textContent = L.name || "Lessons";
+    nameEl.hidden = many; coursesEl.hidden = !many;
+    if (many){
+      var sig = JSON.stringify(cl);
+      if (sig !== coursesSig){
+        coursesSig = sig; coursesEl.textContent = "";
+        cl.forEach(function(c){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "lsC"; b.dataset.course = c.course;
+          b.textContent = c.name;                  // (the calendar's words: textContent only)
+          wireButton(b, function(){
+            if (view === c.course) return;
+            view = lastView = c.course; pinned = null;
+            paint(true);
+          });
+          coursesEl.appendChild(b);
+        });
+      }
+      coursesEl.querySelectorAll(".lsC").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.course === view ? "true" : "false"); });
+    }
+    /* v7.67: the unit strip (with fewer than two units there is nothing to jump between) */
+    unitsEl.textContent = "";
+    unitsEl.appendChild(span("lsUnitsCap", "Unit"));
+    L.units.forEach(function(u){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "lsU"; b.dataset.unit = String(u.unit);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Unit " + u.unit + (u.name ? " \u00b7 " + u.name : ""));
+      b.textContent = String(u.unit);
+      wireButton(b, function(){ jump(u.unit); });
+      unitsEl.appendChild(b);
+    });
+    unitsEl.hidden = L.units.length < 2;
+    /* v7.67: a look is up: the way back */
+    backBtn.hidden = !L.look;
+    backBtn.textContent = L.look ? "Done with " + (L.look.tag || "this lesson") : "";
     var keepTop = bodyEl.scrollTop;
     bodyEl.textContent = "";
     var unit = undefined, onRow = null, todayRow = null;
@@ -35101,22 +35385,24 @@ var LessonPick = (function(){
         unit = r.unit;
         bodyEl.appendChild(span("lsUnit", "Unit " + r.unit + (r.unitName ? " \u00b7 " + r.unitName : "")));
       }
+      var none = !r.built && !r.today;           // v7.67: a lesson whose slides are not built yet
       var b = document.createElement("button");
-      b.type = "button"; b.className = "lsRow" + (r.lesson ? "" : " lsPlain");
+      b.type = "button"; b.className = "lsRow" + (r.lesson ? "" : none ? " lsNone" : " lsPlain");
       b.setAttribute("aria-pressed", r.on ? "true" : "false");
       b.dataset.d = r.d;
+      if (r.unit !== null) b.dataset.unit = String(r.unit);
       b.appendChild(span("lsTag", r.tag));          // (a test or a review day has none; a lesson whose slides are not built yet keeps its code)
       b.appendChild(span("lsLbl", r.label || (r.lesson ? "Lesson" : r.today ? "No class today" : "No slides")));
-      b.appendChild(r.today ? span("lsNow", "Today") : span("lsDate", md(r.d)));
-      /* a lesson is chosen; today's own day goes back to the calendar; a day with no slides that is
-         already up (the plan, a day over, on a review day) has nothing to choose */
-      if (r.lesson || r.today) wireButton(b, function(){ choose(r); });
+      b.appendChild(r.today ? span("lsNow", "Today") : none ? span("lsNo", "No slides") : span("lsDate", md(r.d)));
+      /* a lesson is chosen; today's own day goes back to the calendar (the room's course only); a day with
+         no slides that is already up (the plan, a day over, on a review day) has nothing to choose */
+      if (r.lesson || (L.mine && r.today)) wireButton(b, function(){ choose(r); });
       else b.disabled = true;
       bodyEl.appendChild(b);
       if (r.on) onRow = b;
       if (r.today) todayRow = b;
     });
-    foot.hidden = !(L.keep || L.canKeep);
+    foot.hidden = !(L.mine && !L.look && (L.keep || L.canKeep));   // v7.67: the room's own course, and no look up
     keepBtn.setAttribute("aria-checked", L.keep ? "true" : "false");
     keepBtn.querySelector(".lsKeepLbl").textContent = "Stay " + L.words;
     if (place){
@@ -35124,26 +35410,39 @@ var LessonPick = (function(){
          snapped so a whole line starts right under the unit's name instead of half of one */
       var at = onRow || todayRow, top = 0;
       if (at){
-        var want = at.offsetTop - (bodyEl.clientHeight - at.offsetHeight) / 2, head = bodyEl.querySelector(".lsUnit");
-        var hh = head ? head.offsetHeight : 0, rowsEl = bodyEl.querySelectorAll(".lsRow");
-        for (var i = 0; i < rowsEl.length; i++){
-          var y = rowsEl[i].offsetTop - hh;
+        /* v7.67: never past the end of the list (near the end the browser stopped the scroll short of the snap,
+           and half a line showed under the unit's name), and each line under ITS unit's heading (the first
+           heading is shorter than the rest) */
+        var want = Math.min(at.offsetTop - (bodyEl.clientHeight - at.offsetHeight) / 2, bodyEl.scrollHeight - bodyEl.clientHeight);
+        var kids = bodyEl.children, hh = 0;
+        for (var i = 0; i < kids.length; i++){
+          if (kids[i].classList.contains("lsUnit")){ hh = kids[i].offsetHeight; continue; }
+          var y = kids[i].offsetTop - hh;
           if (y <= want) top = y; else break;
         }
       }
-      bodyEl.scrollTop = Math.max(0, top);
-    } else bodyEl.scrollTop = keepTop;
+      pinned = at && at.dataset.unit ? at.dataset.unit : null;   // the chip says where the lesson that is up lives, until a scroll by hand
+      setTop(top);
+    } else setTop(keepTop);
+    paintUnits();
   }
   function held(){ return Date.now() - openedAt < HOLD_MS; }
-  function choose(r){
-    var p = period(), dk = dateKey(now()), res = null;
-    if (!p || held()) return;
+  function choose(r0){
+    if (!ctx || held()) return;
+    var p = period(), dk = dateKey(now()), res = null, L = null, r = null;
+    try { L = Pacing.browse(view, p, dk); } catch(e){}
+    for (var i = 0; L && i < L.rows.length; i++) if (L.rows[i].d === r0.d){ r = L.rows[i]; break; }   // the line as it stands now
+    if (!L || !r){ show(false); return; }
     if (r.on){ show(false); return; }              // the line that is already up: nothing changes (a pace stays a pace)
+    if (!L.mine){ lookAt(L, r); return; }          // v7.67: another course, or no class in the room: a look
+    /* v7.67: the room's own course — a look ends here; the line in effect underneath is just that */
+    try { Pacing.unlook(); } catch(e){}
+    if (r.cur){ show(false); return; }
     try { res = Pacing.pick(p, dk, r.today ? null : r.d); } catch(e){}
     show(false);
     if (!res) return;
     var back = function(){ try { Pacing.restorePick(res.course, res.before); } catch(e){} };
-    var S = null, L = null;
+    var S = null;
     try { S = Pacing.shownFor(p, dk); L = Pacing.pickList(p, dk); } catch(e){}
     try {
       if (S && S.how === "pick"){
@@ -35158,6 +35457,22 @@ var LessonPick = (function(){
       } else if (res.before) Undo.show("Following the calendar", back);
     } catch(e){}
   }
+  /* v7.67: a lesson up for now; the toast offers it to that course's classes for the rest of the day, unless
+     they already have it */
+  function lookAt(L, r){
+    var course = L.course, name = L.name || L.src.toUpperCase(), tag = r.tag || "That lesson", ok = false, cs = null;
+    show(false);
+    try { ok = Pacing.look(course, r.d); } catch(e){}
+    if (!ok) return;
+    try { cs = Pacing.courseShown(course, dateKey(now())); } catch(e){}
+    try {
+      if (cs && cs.d === r.d) Undo.show(tag + " up for now", null);
+      else Undo.show(tag + " up for now", function(){
+        var res = false; try { res = Pacing.pickCourse(course, dateKey(now()), r.d); } catch(e){}
+        if (res) Undo.show(tag + " for " + name + " today", function(){ try { Pacing.restorePick(res.course, res.before); } catch(e){} });
+      }, "Keep for today", 8000);
+    } catch(e){}
+  }
   function show(on){
     on = !!on;
     if (on && !fits()) return;
@@ -35169,6 +35484,7 @@ var LessonPick = (function(){
       openedAt = Date.now();
       try { PickPop.close(); CcardPop.close(); BlobTips.hide(); } catch(e){}   // one sheet at a time
       pop.classList.toggle("lsStage", document.body.classList.contains("focusMode"));
+      pinned = null;
       paint(true);
       if (open){ try { pop.focus({ preventScroll: true }); } catch(e){} }      // the keys leave the slides: Escape closes this, the clicker turns no page behind it
       return;
@@ -35180,7 +35496,7 @@ var LessonPick = (function(){
     init: function(){
       document.addEventListener("deckhand:home", function(){ show(false); });
       document.addEventListener("deckhand:stage", function(){ show(false); });   // the card took (or left) the stage: the sheet was placed for where it was
-      document.addEventListener("deckhand:lessons", function(){ if (open) paint(false); });   // new calendars, or the choice changed in another window
+      document.addEventListener("deckhand:lessons", function(){ if (open) paint(false); });   // new calendars, or the choice changed in another window (v7.67: a course gone closes it)
       window.addEventListener("resize", function(){ show(false); });
       try { new MutationObserver(function(){ if (open && !fits()) show(false); }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch(e){}
       setInterval(function(){ if (open && (!fits() || moved())) show(false); }, 1000);   // a ringing timer takes the screen; the next class came in
@@ -35190,18 +35506,21 @@ var LessonPick = (function(){
         if (e.key === "Escape" || isClickerKey(e.key)){ show(false); e.stopPropagation(); e.preventDefault(); }
       }, true);
     },
-    /* c = { host: the card, period: function → the class the card is showing } */
+    /* c = { host: the card, period: function → the class the card is showing (v7.67: or null — no class in the room) } */
     open: function(c){
       if (!c || typeof c.period !== "function") return;
       if (open) show(false);
       var label = null; try { label = c.period(); } catch(e){}
-      if (typeof label !== "string" || !label) return;
+      if (typeof label !== "string" || !label) label = null;
+      var v = startView(label); if (!v) return;  // v7.67: any course with slides
+      view = lastView = v;
       ctx = { host: c.host, label: label, live: c.period }; show(true);
       if (!open) ctx = null;
     },
     close: function(){ show(false); },
     closeFor: function(host){ if (open && ctx && ctx.host === host) show(false); },
     isOpen: function(){ return open; },
+    view: function(){ return open ? view : null; },   // v7.67 (tests): the course on the sheet
     holdMs: function(ms){ HOLD_MS = ms; }          // test hook
   };
 })();
