@@ -463,4 +463,17 @@ test.describe("v7.67 the lesson browser", () => {
     await page.evaluate(() => document.querySelector(".w-embed")._entry.api.pickLesson());
     ok(!(await page.evaluate(() => window.Deckhand.lessonPick.isOpen())), "the sheet opened");
   });
+
+  test("@http a course with no lesson today (its review day) opens on its most recent lesson, not back in August", async ({ page, dh, baseURL }) => {
+    await site(page, baseURL, seeded(dh));
+    await boot(page, dh, "#t=2026-11-19T11:25");                         // Thursday, HOWL Time: Grade 7 Math's Unit 10 review day
+    expect(on(M7, "2026-11-19").kind).toBe("review");
+    await page.click(".w-embed .embPick");
+    await expect(page.locator("#lsPop")).toBeVisible();
+    await course(page, "Grade 7 Math");
+    expect(await pressedChip(page)).toBe("10");
+    const last = M7.days.filter(x => x.kind === "lesson" && x.date <= "2026-11-19").pop();
+    ok(last.unit === 10 && (await inView(page, last.date)) === true, "Unit 10's last lesson is not in view: " + JSON.stringify(last));
+    ok((await inView(page, M7.days.find(x => x.kind === "lesson").date)) !== true, "the list opened at the start of the year");
+  });
 });

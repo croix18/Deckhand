@@ -2,6 +2,13 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.67.1 — 2026-11-30
+
+**The lesson sheet opens where the course is, even on its review or test day.** Tried against the site's real
+calendars before publishing: at HOWL Time on a day when Grade 7 Math has its review or its test, the Grade 7 Math
+list opened at the top (Unit 4, in August), because another course's list had no line for today to open on. It now
+opens on that course's most recent lesson, with that unit's number highlighted. Nothing else changed.
+
 ## 7.67.0 — 2026-11-30
 
 **The lesson browser: pull up any unit's lessons, from any period.** Croix, at 11:25 in HOWL Time: "Can you fix
