@@ -7,10 +7,13 @@ over the slides that does the same (on both, a scribble over writing rubs it out
 YouTube/slides embeds, lofi tape, a small sea, and seasonal touches (October first). Built for a Promethean IR-touch
 panel driven by a managed Chromebox, opened either from Google Drive over `file://`
 or from the hosted copy at **https://croix18.github.io/Deckhand/**.
+Over the slides the pen and the other corner tools sit on the left edge or, with ⇄, in a row in
+the bottom-right corner. On the teacher website's copy, the site's own Teacher button stays in that
+corner, and since 7.68 the right-hand row moves left to make room for it.
 
 ## The one file that matters
 
-**`Deckhand.html`** — the current release (v7.67.1; the name is version-free since 7.0, `Deckhand_v6.html` forwards to it). Everything — HTML, CSS, JS — lives
+**`Deckhand.html`** — the current release (v7.68.0; the name is version-free since 7.0, `Deckhand_v6.html` forwards to it). Everything — HTML, CSS, JS — lives
 in this one file. No build step, no install, no accounts. That includes **Nib** (croix18/Nib, the handwriting-to-math
 engine of the Board), which reads the Sketch Pad and the pen: `python3 tools/vendor_nib.py` puts in the engine the
 Windmill kit carries (`../Windmill/nib/nib.js`), or the one at the path given.
@@ -78,6 +81,11 @@ Settings → Class Rosters has one box per bell period. **Import from Seating Ch
 first names straight from the Seating Chart tool's own device store when both tools run
 on the same machine the same way (both as files, or both on the web); **Import a Seating
 Chart backup…** takes its exported JSON anywhere. Apply to keep.
+
+Since 7.68 the file button reads **Import a class list file…** and also takes the class lists file
+Tally downloads (first names, or first and last). Each class goes into the box of the bell period
+with the same number. A copy of the board at a new web address starts with no rosters, so the
+name picker's "Add class rosters in Settings." has a button that opens Settings on Rosters.
 
 ## Tests
 

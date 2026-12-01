@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.67.1",
+  "appVersion": "7.68.0",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -2419,6 +2419,10 @@
   .pkPopName:empty{display:none;}
   #pkPop .pkPopEmpty{font-size:18px; padding:28px 0;}
   #pkPop .pkPopEmpty:empty{display:none;}
+  #pkPop .pkPopSet{margin:-12px 0 8px; background:var(--turq); color:var(--navy);}   /* v7.68: the way to the class lists */
+  #pkPop .pkPopSet[hidden]{display:none;}
+  .w-picker .pkSetBtn{align-self:center; background:var(--turq); color:var(--navy);}   /* v7.68 */
+  .w-picker .pkSetBtn[hidden]{display:none;}
   /* one primary action, two quiet ones; the three never move — a button that cannot act dims */
   .pkPopBtns{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; width:100%; margin-top:6px;}
   .pkPopBtns[hidden]{display:none;}
@@ -2558,6 +2562,22 @@
   body.focusMode.inkLeft:not(.landing) #focusBar{top:var(--rBar, calc(50% + 172px));}
   body.focusMode.dockMin.inking:not(.landing) #dock, body.focusMode.dockMin.zooming:not(.landing):not(.inkLeft) #dock{display:none;}   /* (their bars stand where it would) */
   @media (max-height: 560px){ body.focusMode.dockMin:not(.landing) #dock{left:4px; right:auto; bottom:auto; top:8px;} }   /* no room under the tools: the top corner */
+  /* v7.68 (Croix: "I've moved the button a few times and I think this is the best space for it. Can you adjust
+     the pen."): on mrshaffer.org the site puts its own small Teacher link (a.mrsx-home) in the bottom-right corner,
+     over everything. HomeTab measures it and sets --homeTab (from the screen's right edge to the link's left edge,
+     plus 12px) and body.hasHomeTab; with the pen on the right, everything of ours in that row steps left by that
+     much — the pen, the magnifier and its bar, the comment cards, the picker, the stage bar (the folded handle
+     follows the bar through --rDockR) and the pen's own toolbar. With no link (file://, GitHub Pages) none of
+     these rules applies, and the pen on the left never needed them. The link itself is the site's: never touched. */
+  body.hasHomeTab:not(.inkLeft) #inkBlob{right:calc(24px + var(--homeTab, 0px));}
+  body.hasHomeTab:not(.inkLeft) #zoomBlob{right:calc(80px + var(--homeTab, 0px));}
+  body.hasHomeTab:not(.inkLeft) #zoomBar{right:calc(80px + var(--homeTab, 0px));}
+  body.hasHomeTab:not(.inkLeft) #ccBlob{right:calc(136px + var(--homeTab, 0px));}
+  body.hasHomeTab:not(.inkLeft) #pkBlob{right:calc(192px + var(--homeTab, 0px));}
+  body.hasHomeTab:not(.inkLeft) #focusBar{right:calc(248px + var(--homeTab, 0px));}
+  body.hasHomeTab.focusMode.dockMin:not(.landing):not(.inkLeft) #dock{right:var(--rDockR, calc(256px + var(--homeTab, 0px)));}
+  body.hasHomeTab:not(.inkLeft) #inkBar{right:calc(24px + var(--homeTab, 0px)); max-width:calc(100vw - 36px - var(--homeTab, 0px));}
+  body.hasHomeTab.focusMode:not(.inkLeft) #inkBar{right:calc(16px + var(--homeTab, 0px)); max-width:calc(100vw - 28px - var(--homeTab, 0px));}
   #dock select{
     font:inherit; font-weight:700; font-size:13px; color:var(--navy);
     background:var(--paleturq); border:none; border-radius:999px; padding:6px 12px;
@@ -5772,12 +5792,13 @@
             <h2 class="setH">Rosters</h2>
             <div class="fHint">One box per period &mdash; first names separated by commas or new lines. The name picker and group maker follow the bell schedule; leave a box empty to skip that period. To move a student, cut the name from one box and paste it into another.</div>
             <div class="fGroup">
+              <!-- v7.68: the file button takes a Seating Chart backup or Tally's class lists file -->
               <div class="row rowLeft" id="rosterImportRow">
                 <button class="btn btnSm" id="rosterImportBtn" type="button">Import class lists from this browser</button>
-                <button class="btn btnSm" id="rosterImportFileBtn" type="button">Import a Seating Chart backup&hellip;</button>
+                <button class="btn btnSm" id="rosterImportFileBtn" type="button">Import a class list file&hellip;</button>
                 <input type="file" id="rosterImportFile" accept=".json,application/json" hidden>
               </div>
-              <div class="fHint">Pulls first names by period number into the boxes below, from the Seating Chart&rsquo;s data or from the roster Cadence keeps &mdash; whichever this browser has. Apply to keep them. A board that has never had rosters looks by itself when it opens and says what it found.</div>
+              <div class="fHint">Pulls first names by period number into the boxes below, from the Seating Chart&rsquo;s data or from the roster Cadence keeps &mdash; whichever this browser has. The file button takes a Seating Chart backup or the class lists file Tally makes (first names, or first and last). Apply to keep them. A board that has never had rosters looks by itself when it opens and says what it found.</div>
             </div>
             <div id="rosterGrid" class="fGrid c2"></div>
             <div class="fHint"><b>Privacy:</b> an exported copy carries student names inside it &mdash; keep exports in your own Drive and never upload one to the public website (GitHub).</div>
@@ -5978,6 +5999,8 @@
   <div class="pkPopName" role="status"></div>
   <div class="pkPopGroup" role="list" aria-label="The names" hidden></div>
   <div class="wEmpty pkPopEmpty"></div>
+  <!-- v7.68: with no class lists on the board, the way to them (Settings, on Rosters) -->
+  <button type="button" class="btn pkPopSet" hidden>Open Rosters in Settings</button>
   <div class="pkPopBtns">
     <div class="pkPopQuiet"><button type="button" class="btn pkPopRef" disabled>Refused</button><button type="button" class="btn pkPopAbs" disabled>Absent</button></div>
     <button type="button" class="btn pkPopGo">Pick another</button>
@@ -16401,7 +16424,7 @@ var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.67.1",
+  appVersion: "7.68.0",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -19093,6 +19116,20 @@ function buildPeriodSelect(sel, wcfg, onChange){
    built once from the students present at the start, so a student un-marked absent (or added to
    the roster) mid-round was in neither list and was never drawn until the round ended. */
 function pickerRound(p){ return p ? DayStore.get("picker:" + p) : null; }
+/* v7.68 (Croix: "Now that it's not running in html, my name picker is broken" — the website's copy had no class
+   lists): "Add class rosters in Settings." is a way forward now — a button beside it opens Settings on Rosters.
+   On a locked board Settings waits for the hold to unlock and the lock nods, as the class-lists notice's
+   Review does; false then, and the picker says how. */
+function openRosters(){
+  try {
+    if (cfg.ui && cfg.ui.locked){ Settings.open(); return false; }   // (the nod: Settings.open() refuses on a locked board)
+    Settings.open();
+    if (!Settings.isOpen()) return false;
+    Settings.showTab("rosters");
+    return true;
+  } catch(e){ return false; }
+}
+var LOCKED_ROSTERS = "Settings is locked \u2014 hold Lock to unlock it, then add the class lists in Settings \u2192 Rosters.";
 function pickerDone(r){ if (!Array.isArray(r.done)) r.done = []; return r.done; }
 function pickerLastPresent(r, present){          // the index the next draw takes (-1: nobody present waits)
   for (var i = r.pool.length - 1; i >= 0; i--){ if (present.indexOf(r.pool[i]) !== -1) return i; }
@@ -19179,6 +19216,7 @@ function makePicker(host, wcfg){
       '<span class="pkLeft"></span></div>' +
       '<div class="pkName">—</div>' +
       '<div class="wEmpty pkEmpty"></div>' +
+      '<button class="btn btnSm pkSetBtn" type="button" hidden>Open Rosters in Settings</button>' +   // v7.68: the way forward
       '<div class="row">' +
         '<button class="btn pkGo" type="button" style="background:var(--turq); color:var(--navy)">Pick</button>' +
         '<button class="btn pkReset" type="button" style="background:var(--white); color:var(--navy); border:3px solid var(--navy)">Reset</button>' +
@@ -19188,6 +19226,8 @@ function makePicker(host, wcfg){
   if (typeof wcfg.period !== "string") wcfg.period = "";   // added at runtime: no sanitize pass
   var q = function(s){ return host.querySelector(s); };
   var sel = q(".pkSel"), nameEl = q(".pkName"), leftEl = q(".pkLeft"), hintEl = q(".tHint");
+  var setBtn = q(".pkSetBtn");                   // v7.68
+  wireButton(setBtn, function(){ if (!openRosters() && cfg.ui.locked) host.querySelector(".pkEmpty").textContent = LOCKED_ROSTERS; });
   var spinTid = null, refreshTid = null;
   var destroyed = false;
   var period = buildPeriodSelect(sel, wcfg, function(){ cancelSpin(); showLast(); paint(); ab.repaint(); });
@@ -19223,9 +19263,11 @@ function makePicker(host, wcfg){
       emptyEl.textContent = cfg.rosters.length
         ? "No roster for this period — pick one above"
         : "Add class rosters in Settings";
+      setBtn.hidden = !!cfg.rosters.length;        // v7.68: no class lists at all: a button to them
       hintEl.textContent = "";
       return;
     }
+    setBtn.hidden = true;
     emptyEl.textContent = "";
     hintEl.textContent = "Space picks · R restarts the round";
     var c = pickerLeft(p);                       // v7.55: one count for the card and the quick-draw (absent or edited away: not waiting)
@@ -31305,12 +31347,104 @@ var Settings = (function(){
     if (document.visibilityState === "visible") setTimeout(show, 1200);
     else document.addEventListener("visibilitychange", onVis);
   }
+  /* ---- v7.68: class lists from Tally ----
+     Croix: "Now that it's not running in html, my name picker is broken" (the website's copy of the board
+     has its own storage, so it started with no class lists) and "can you have tally kick out both a roster
+     with both first names only as well as a first and last name if I need it. Let me toggle."
+     Tally (his IXL/Focus grading tool, a local file) downloads its class lists as a small JSON file:
+       { tool: "Tally", kind: "class-lists", v: 1, made: "2026-12-01", names: "first" | "full",
+         classes: [{ period: 1, label: "Period 1", names: [ first names or "First Last", ... ] }, ...] }
+       (the exact schema is in docs/HANDOFF.md, "Class lists from Tally")
+     ("first": first names, a last initial where two in a class share one; "full": "First Last"). The file
+     button takes it beside the Seating Chart backup. The file is untrusted: every field is checked for its
+     type, the loops are bounded, and a name reaches the page only as a box's value. Each class goes to the
+     bell block with its period number (periodNumberOf, as the Seating Chart's import does); two classes with
+     one number are a clash and neither is loaded. Names are kept as given — trimmed, spaces collapsed,
+     commas and line breaks taken out (the boxes split on them) — within sanitize's limits: 40 characters a
+     name, 80 names a class, 12 classes. */
+  var TALLY = { classes: 12, names: 80, len: 40, scan: 400, list: 1000, from: 80 };
+  function isTallyLists(T){ return isObj(T) && T.tool === "Tally" && T.kind === "class-lists"; }
+  function tallyName(n){
+    if (typeof n !== "string") return "";
+    n = n.slice(0, 400).replace(/[\u0000-\u001F\u007F\u0085\u2028\u2029]/g, " ").replace(/[,\uFF0C]/g, "").replace(/\s+/g, " ").trim();
+    return n.slice(0, TALLY.len).trim();
+  }
+  function tallyPeriod(v){
+    if (typeof v === "string" && /^\s*\d{1,2}\s*$/.test(v)) v = +v;
+    return typeof v === "number" && isFinite(v) && Math.floor(v) === v && v >= 1 && v <= 99 ? v : 0;
+  }
+  function tallyToRosters(T, labels){
+    if (!isTallyLists(T) || !Array.isArray(T.classes)) return null;
+    labels = labels || rosterLabels();
+    var labelFor = Object.create(null), anyLabel = false;
+    labels.forEach(function(l){
+      var n = periodNumberOf(l);
+      if (n > 0 && !hasOwn(labelFor, n)){ labelFor[n] = l; anyLabel = true; }
+    });
+    var classes = [], byNum = Object.create(null), found = [], clash = [], seen = 0;
+    T.classes.slice(0, TALLY.list).forEach(function(c){           // (bounded; periods run 1–99, so past 99 classes some must clash)
+      if (!isObj(c)) return;
+      var num = tallyPeriod(c.period);
+      var nm = typeof c.label === "string" && tallyName(c.label) ? tallyName(c.label) : (num ? "Period " + num : "");
+      var names = [];
+      if (Array.isArray(c.names)){
+        var list = c.names.slice(0, TALLY.scan);
+        for (var i = 0; i < list.length && names.length < TALLY.names; i++){ var x = tallyName(list[i]); if (x) names.push(x); }
+      }
+      if (!names.length) return;
+      seen += names.length;
+      if (nm) found.push(nm);
+      if (!num){ nm = nm || "a class with no period"; if (clash.indexOf(nm) === -1) clash.push(nm); return; }
+      classes.push({ num: num, name: nm, names: names });
+      (byNum[num] = byNum[num] || []).push(nm);
+    });
+    var out = Object.create(null), count = 0, k = 0, unmatched = [];
+    classes.forEach(function(c){
+      if (byNum[c.num].length > 1){ if (clash.indexOf(c.name) === -1) clash.push(c.name); return; }
+      var label = labelFor[c.num];
+      if (!label){ unmatched.push(c.name); return; }
+      if (k >= TALLY.classes) return;
+      out[label] = c.names; count += c.names.length; k++;
+    });
+    return { rosters: out, count: count, periodsFilled: k, seen: seen, periods: found, clash: clash, unmatched: unmatched,
+             noLabels: !anyLabel, labels: labels, full: T.names === "full" };
+  }
+  function applyTallyImport(T, from){
+    var r = tallyToRosters(T);
+    from = String(from || "Tally\u2019s class lists").slice(0, TALLY.from);
+    if (!r || !r.seen){ setMsg("No students found in " + from + ".", false); return false; }
+    var clashNote = r.clash.length ? " Not loaded: " + quoteList(r.clash) + " \u2014 two classes there have the same period number, or one has none; fix it in Tally or type those classes here." : "";
+    if (!r.count){
+      if (r.noLabels) setMsg(whyNoMatch(r, from) + clashNote, false);
+      else if (r.unmatched.length)
+        setMsg("Found " + nStudents(r.seen) + " in " + from + ", but none of its periods (" + quoteList(r.unmatched) +
+          ") is a period on the bell schedule here (its blocks: " + (quoteList(r.labels) || "none") + "). Name the class blocks 1st, 2nd\u2026 in Settings \u2192 Schedules, or type the names here." + clashNote, false);
+      else setMsg("Found " + nStudents(r.seen) + " in " + from + ", but nothing was loaded." + clashNote, false);
+      return false;
+    }
+    var filled = 0;
+    $("rosterGrid").querySelectorAll("textarea").forEach(function(ta){
+      var names = hasOwn(r.rosters, ta.dataset.period) ? r.rosters[ta.dataset.period] : null;
+      if (names){ ta.value = names.join(", "); filled++; }        // a box's value: text, never markup
+    });
+    setMsg("Loaded " + nStudents(r.count) + " into " + filled + " period" + (filled === 1 ? "" : "s") + " from " + from + "." + clashNote +
+      (r.unmatched.length ? " Not on the bell schedule here: " + quoteList(r.unmatched) + "." : "") +
+      (r.full ? " These are first and last names: the board will show both." : "") +
+      " Check the boxes, then Apply.", true);
+    return true;
+  }
+  /* the file button: a Seating Chart backup (as before) or Tally's class lists */
   function importSeatingFile(file){
     if (!file) return;
     var rd = new FileReader();
     rd.onload = function(){
-      try { applySeatingImport(JSON.parse(String(rd.result)), file.name); }
-      catch(e){ setMsg("That file isn\u2019t a Seating Chart backup.", false); }
+      var S = null;
+      try { S = JSON.parse(String(rd.result)); } catch(e){ S = null; }
+      try {
+        if (isTallyLists(S)) applyTallyImport(S, file.name);
+        else if (isObj(S) && Array.isArray(S.periods) && Array.isArray(S.students)) applySeatingImport(S, file.name);
+        else setMsg("That file isn\u2019t a Seating Chart backup or a Tally class lists file.", false);
+      } catch(e){ setMsg("That file isn\u2019t a Seating Chart backup or a Tally class lists file.", false); }
     };
     rd.onerror = function(){ setMsg("Couldn\u2019t read that file.", false); };
     rd.readAsText(file);
@@ -31403,7 +31537,8 @@ var Settings = (function(){
     showTab: showTab, currentTab: currentTab, textMode: textMode,
     autoRosters: autoRosters, classListsHere: classListsHere,      // v7.39
     rostersNotice: rostersNotice, rostersSaved: function(){ autoMark("auto"); },
-    periodNumberOf: periodNumberOf, tidyName: tidyName, seatingToRosters: seatingToRosters
+    periodNumberOf: periodNumberOf, tidyName: tidyName, seatingToRosters: seatingToRosters,
+    tallyToRosters: tallyToRosters                                 // v7.68
   };
 })();
 
@@ -32834,11 +32969,12 @@ var PickPop = (function(){
     refBtn({ p: shown.p, name: shown.name, num: 1 });
     arm();                                        // (in a run the name stays until the picker is put away)
   }
-  function say(msg){
+  function say(msg, way){
     stopSpin(); clearGroup();
     refBtn(null);
     nameEl.textContent = "";
     pop.querySelector(".pkPopEmpty").textContent = msg;
+    pop.querySelector(".pkPopSet").hidden = !way;   // v7.68: the way to the class lists, when there are none
     pop.querySelector(".pkPopLeft").textContent = "";
     pop.querySelector(".pkPopBtns").hidden = true;   // nothing to pick from: no buttons, no number line
     pop.querySelector(".pkPopNum").hidden = true;
@@ -32854,14 +32990,14 @@ var PickPop = (function(){
     period = quickPeriod();
     pop.querySelector(".pkPopPer").textContent = period || "No class";
     if (!period || !Rosters.namesFor(period).length){
-      say(cfg.rosters.length ? "No roster for this period." : "Add class rosters in Settings.");
+      say(cfg.rosters.length ? "No roster for this period." : "Add class rosters in Settings.", !cfg.rosters.length);   // v7.68
       arm(); return;
     }
     if (count > 1){ pickGroup(); return; }         // v7.53
     clearGroup();
     var d = pickerDraw(period);
     if (!d){ say("Everyone is marked absent."); arm(); return; }
-    pop.querySelector(".pkPopEmpty").textContent = "";
+    pop.querySelector(".pkPopEmpty").textContent = ""; pop.querySelector(".pkPopSet").hidden = true;   // (v7.68)
     pop.querySelector(".pkPopBtns").hidden = false;
     paintLeft();                                  // the count is there from the first moment
     pop.querySelector(".pkPopNum").hidden = false;
@@ -33026,7 +33162,7 @@ var PickPop = (function(){
     var p = period, names = Absent.presentFor(p);
     var n = Math.min(count, names.length);
     if (!n){ say("Everyone is marked absent."); arm(); return; }
-    pop.querySelector(".pkPopEmpty").textContent = "";
+    pop.querySelector(".pkPopEmpty").textContent = ""; pop.querySelector(".pkPopSet").hidden = true;   // (v7.68)
     pop.querySelector(".pkPopBtns").hidden = false;
     pop.querySelector(".pkPopNum").hidden = false;
     nameEl.textContent = ""; nameEl.classList.remove("in");
@@ -33105,6 +33241,12 @@ var PickPop = (function(){
       blob.addEventListener("pointerdown", function(e){ byTouch = e.pointerType === "touch"; }, true);
       wireButton(pop.querySelector(".pkPopX"), function(){ endRun(); show(false); });
       wireButton(pop.querySelector(".pkPopBd"), toBoard);
+      /* v7.68: Settings on Rosters; the picker steps aside first (keeping its hands off the keys). Locked: it stays up and says how */
+      wireButton(pop.querySelector(".pkPopSet"), function(){
+        if (cfg.ui.locked){ openRosters(); say(LOCKED_ROSTERS, true); arm(); return; }
+        show(false, false, true);
+        if (!openRosters()) show(true);
+      });
       document.addEventListener("deckhand:boardlist", function(){   // the list was cleared: the name up can start a new one
         run = null;
         if (open && shown) refBtn({ p: shown.p, name: shown.name, num: null });
@@ -35617,6 +35759,49 @@ var Awake = (function(){
   };
 })();
 
+/* ================= v7.68 the website's Teacher link =================
+   Croix: "I've moved the button a few times and I think this is the best space for it. Can you adjust the pen."
+   On mrshaffer.org/teacher/deckhand/ the site's build puts one small fixed link right after <body>
+   (a.mrsx-home, 44 x 44, 10px from the bottom-right corner, over everything). With the pen on the right it sat on
+   the pen, and a tap on the pen went to the Teacher page. This finds the link, and if it is showing in the
+   bottom-right corner, reserves its room: --homeTab on <body> = the screen's right edge to the link's left edge,
+   plus a 12px gap, measured (never assumed), and body.hasHomeTab, which the v7.68 rules beside the dock use to
+   step the right-hand row left. No link (the file, GitHub Pages, the tests) = 0px and no class: nothing moves.
+   Measured at boot (before Canvas, so its own resize work reads the new places) and on every resize and turn of
+   the screen. The link is only ever read: never moved, hidden, restyled or re-parented. */
+var HomeTab = (function(){
+  var GAP = 12, room = 0;
+  function find(){
+    var a = null;
+    try { a = document.querySelector("a.mrsx-home"); } catch(e){}
+    if (!a) return 0;
+    var cs = getComputedStyle(a);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.position !== "fixed") return 0;
+    var r = a.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    if (!(r.width > 0 && r.height > 0) || !W || !H) return 0;
+    /* the bottom-right corner: its left edge in the right 40% of the screen and its top in the bottom 40% */
+    if (r.left < W * 0.6 || r.top < H * 0.6 || r.right > W + 1 || r.bottom > H + 1) return 0;
+    return Math.max(0, Math.round(W - r.left + GAP));
+  }
+  function measure(){
+    room = find();
+    var b = document.body;
+    b.style.setProperty("--homeTab", room + "px");
+    b.classList.toggle("hasHomeTab", room > 0);
+    return room;
+  }
+  return {
+    init: function(){
+      measure();
+      window.addEventListener("resize", measure);
+      window.addEventListener("orientationchange", measure);
+      window.addEventListener("load", function(){ var was = room; if (measure() !== was) window.dispatchEvent(new Event("resize")); });   // (late styles: the row re-lays itself)
+    },
+    measure: measure,                             // (tests: re-read after moving the stand-in link)
+    room: function(){ return room; }
+  };
+})();
+
 /* ================= boot =================
    Each module boots independently: one failure (e.g. a hostile
    hand-edited config slipping past sanitize) must never take the
@@ -35625,7 +35810,7 @@ var Awake = (function(){
    cards are built, so the picker and the comment cards open knowing their class */
 var rostersAuto = null;
 try { rostersAuto = Settings.autoRosters(); } catch(e){ try { console.error("Deckhand: class lists not read", e); } catch(_){} }
-[Clock, Bell, DayEditor, Landing, Sound, Alarm, Sea, FS, Settings, Canvas, Settle, Wrapup, Flash, NowPlaying, PassingMusic, Season, LunchArt, CcardPop, BoardList, PickPop, BlobTips, WrapSong, Awake, Ink, Keys, SaveState, Pacing, LessonPick].forEach(function(mod){
+[HomeTab, Clock, Bell, DayEditor, Landing, Sound, Alarm, Sea, FS, Settings, Canvas, Settle, Wrapup, Flash, NowPlaying, PassingMusic, Season, LunchArt, CcardPop, BoardList, PickPop, BlobTips, WrapSong, Awake, Ink, Keys, SaveState, Pacing, LessonPick].forEach(function(mod){
   try { mod.init(); }
   catch(e){ try { console.error("Deckhand: module failed to boot", e); } catch(_){} }
 });
@@ -35678,6 +35863,7 @@ window.Deckhand = {
   ccardPop: CcardPop,                           // v7.35: the quick-draw comment cards (tests)
   ccToday: CcToday,                             // v7.40: today's marks (tests)
   pickPop: PickPop,                             // v7.41: the quick-draw name picker (tests)
+  homeTab: HomeTab,                             // v7.68: the website's Teacher link, measured (tests)
   warmup: function(){ return Warmup.open(); },  // v7.63: the warm-up on the stage (tests)
   warmupModule: Warmup,                         // v7.63: hash() / period() (tests)
   pacing: Pacing,                               // v7.63: the calendars for Cadence (tests)
@@ -35699,7 +35885,8 @@ window.Deckhand = {
   settings: {                                   // v7.2: the settings tab rail
     showTab: Settings.showTab, currentTab: Settings.currentTab, textMode: Settings.textMode,
     autoRosters: Settings.autoRosters, classListsHere: Settings.classListsHere,       // v7.39 (tests)
-    periodNumberOf: Settings.periodNumberOf, tidyName: Settings.tidyName, seatingToRosters: Settings.seatingToRosters
+    periodNumberOf: Settings.periodNumberOf, tidyName: Settings.tidyName, seatingToRosters: Settings.seatingToRosters,
+    tallyToRosters: Settings.tallyToRosters                                           // v7.68 (tests)
   }
 };
 })();

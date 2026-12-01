@@ -2,6 +2,37 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.68.0 — 2026-12-01
+
+**The pen makes room for the website's Teacher button.** Croix: "I've moved the button a few times and I think this
+is the best space for it. Can you adjust the pen." On mrshaffer.org the site puts a small Teacher button in the
+bottom-right corner of its copy of the board, over everything. With the pen on the right it sat on top of the pen,
+and a tap on the pen went to the Teacher page. **Now:** the board finds that button when it opens (and again on
+every resize or turn of the screen) and, with the pen on the right, moves its whole bottom row left by the button's
+width plus a gap: the pen, the magnifier (and its zoom bar), comment cards, the name picker, the stage bar, the
+folded menu handle, and the pen's toolbar when it is open. The row keeps its spacing. **The calls made:** the
+site's button is never moved, hidden or restyled. With the pen on the left nothing changes, and a copy with no
+button (the Drive file, GitHub Pages) does not move by a pixel. Toasts, the class-lists notice, the lesson sheet,
+Settings and the comment-card reminder were checked with the button present; none of them reaches that corner, so
+they stay where they were.
+
+**Class lists from Tally.** Croix: "Now that it's not running in html, my name picker is broken" (the website's
+copy keeps its own storage, so it started with no class lists), and "can you have tally kick out both a roster with
+both first names only as well as a first and last name if I need it. Let me toggle." Tally downloads its class lists
+as a file (`Tally class lists (first names).json` or `Tally class lists (first and last).json`). **How to use it:**
+Settings → Rosters → **Import a class list file…** (the button that used to read "Import a Seating Chart backup…"),
+pick Tally's file, check the boxes, then Apply. Each class goes to the bell period with the same number, and the
+message says how many students went into how many periods. With the first-and-last file it adds that the board will
+show both names. The same button still takes a Seating Chart backup. **And from the picker:** when the board has no
+class lists at all, "Add class rosters in Settings." now has an **Open Rosters in Settings** button under it, both
+on the quick picker over the slides and on the Name Picker card. On a locked board, Settings stays shut, the lock
+nods and the picker says to hold Lock first. **The calls made:** the file is treated as untrusted (every field is
+checked and the lists are capped). Names stay exactly as Tally wrote them, apart from extra spaces, commas and line
+breaks. The limits are the same as the boxes': 40 characters a name, 80 names a class, 12 classes. Two classes with
+the same period number load neither and are named in the message. A period that is not on the bell schedule is
+named and skipped. Names like "Ben M." and "Ava Martinez" were checked through the picker, the comment cards and
+the boxes, and nothing needed fixing.
+
 ## 7.67.1 — 2026-11-30
 
 **The lesson sheet opens where the course is, even on its review or test day.** Tried against the site's real

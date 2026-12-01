@@ -261,7 +261,7 @@ test.describe("rosters from the Seating Chart", () => {
     const bad = path.join(dh.fixtureDir, "notes.json");
     fs.writeFileSync(bad, JSON.stringify({ hello: "world" }));
     await page.setInputFiles("#rosterImportFile", bad);
-    await expect(page.locator("#setErrors")).toContainText("No students found");
+    await expect(page.locator("#setErrors")).toContainText("That file isn\u2019t a Seating Chart backup or a Tally class lists file");   // v7.68: the button takes Tally's class lists too
     ok((await page.inputValue('#rosterGrid textarea[data-period="1st"]')) === "Ava, Ben", "a bad file must not clear the boxes");
   });
 });
