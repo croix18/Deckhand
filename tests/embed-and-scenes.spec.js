@@ -166,8 +166,13 @@ test.describe("embed", () => {
     await dh.openAt("#t=2026-09-08T10:30");         // Teal Tue: 2nd period
     await dh.launch();
     await dh.addW("addEmbedBtn");
-    const A = "https://phet.colorado.edu/deck-for-2nd";
-    const B = "https://phet.colorado.edu/deck-for-3rd";
+    /* v7.69.1: the two stand-in decks are pages of the suite's own server. They were made-up addresses on
+       phet.colorado.edu, whose "not found" page now refuses to be framed — a console error, which fails any test. */
+    const A = "http://localhost:4173/tests/tmp_fx_deck_2nd.html";
+    const B = "http://localhost:4173/tests/tmp_fx_deck_3rd.html";
+    const fx = ["2nd", "3rd"].map(n => path.join(dh.ROOT, "tests", "tmp_fx_deck_" + n + ".html"));
+    fx.forEach((f, i) => fs.writeFileSync(f, "<!doctype html><title>Deck " + (i + 2) + "</title><h1>Deck for " + ["2nd", "3rd"][i] + "</h1>"));
+    try {
     await feedURL(page, A);
     await page.click(".w-embed .wEdit");         // row tucked away after the load
     await page.check(".w-embed .embPPck");       // per-period ON seeds 2nd with A
@@ -209,6 +214,7 @@ test.describe("embed", () => {
     await expect.poll(() => page.evaluate(() =>
       document.querySelector(".w-embed .embFrame").getAttribute("src")),
       { message: "reload showed the wrong deck" }).toBe(A);
+    } finally { fx.forEach(f => { try { fs.unlinkSync(f); } catch (e) {} }); }
   });
 });
 

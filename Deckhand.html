@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.69.0",
+  "appVersion": "7.69.1",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -3840,7 +3840,10 @@
   #wnLights .liWire{fill:none; stroke:var(--navy); stroke-opacity:.85; stroke-linecap:round;}
   #wnLights .liTack, #wnLights .liSocket{fill:var(--navy);}
   #wnLights .liGlint{fill:none; stroke:#fff; stroke-opacity:.9; stroke-linecap:round;}
-  #wnLights .wnHit{fill:transparent; pointer-events:all; cursor:pointer;}
+  /* v7.69.1: a bulb's tap target takes no tap itself. The string hangs over every card (z 3; the cards live in
+     #canvas, z 1), and each target (26 × 40) swallowed the tap on whatever was under it: a card's pencil or ✕,
+     the Slides card's Load. The board hears the tap instead and swings the bulb when nothing else wanted it. */
+  #wnLights .wnHit{fill:transparent; pointer-events:none;}
   #wnLights .wnDark{opacity:.8;}
   #wnLights .wnLit, #wnLights .wnHalo{opacity:0;}
   #wnLights .wnBulb.on .wnLit, #wnLights .wnBulb.on .wnHalo{opacity:1;}
@@ -16445,7 +16448,7 @@ var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.69.0",
+  appVersion: "7.69.1",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -26408,6 +26411,17 @@ function embedURL(u){
     return /^https:\/\/www\.youtube-nocookie\.com\/embed\/(?:videoseries\?list=[\w-]{5,64}|[\w-]{5,20}(?:\?list=[\w-]{5,64})?)$/.test(u)
       ? u : "";
   }
+  /* v7.69.1: PhET's website refuses to be shown inside another page (frame-ancestors: itself and openstax.org,
+     checked 9 Dec 2026), so the link people copy — a simulation's own PAGE, phet.colorado.edu/en/simulations/<name>,
+     with or without /about, /teaching-resources… — framed a blank card. The simulation itself still frames: its
+     file is /sims/html/<name>/latest/<name>_en.html (another language: <name>_all.html?locale=<code>). A page link
+     becomes that file. Not a simulation's page (the list, its filter, the old Java sims under /legacy/): left as it
+     is. A link straight to a sim file is untouched. */
+  var ph = u.match(/^https?:\/\/phet\.colorado\.edu\/([a-z]{2,3}(?:_[a-z]{2,4})?)\/simulations?\/([a-z0-9][a-z0-9-]{1,80})(?:[\/?#]|$)/i);
+  if (ph && !/^(?:filter|browse|category|legacy|translated|index|new)$/i.test(ph[2])){
+    var sim = ph[2].toLowerCase(), loc = ph[1].toLowerCase() === "en" ? "en" : ph[1];
+    return "https://phet.colorado.edu/sims/html/" + sim + "/latest/" + sim + (loc === "en" ? "_en.html" : "_all.html?locale=" + loc);
+  }
   /* v7.55 (audit): the https-hosted copy blocks an http:// frame as mixed content — the card was
      silently blank. Ask for https (nearly every site has it); this machine's own server stays. */
   var onHttps = false; try { onHttps = location.protocol === "https:"; } catch(e){}
@@ -33897,11 +33911,27 @@ var Season = (function(){
     function wire(){
       svg = document.getElementById("wnLights");
       if (!svg) return;
-      svg.addEventListener("pointerdown", function(e){
-        var b = e.target.closest && e.target.closest(".wnBulb");
-        if (!b || !document.body.classList.contains("waveMotion")) return;
-        var sw = b.querySelector(".wnBulbSwing");
-        sw.classList.remove("swing"); void sw.getBBox(); sw.classList.add("swing");
+      /* v7.69.1: the tap is heard on the board, not on the bulb (whose target took it from whatever was under
+         it). A tap under a bulb swings it when it landed on the clock card or the bare board — never on a button,
+         a field, a frame or another card, which get their tap as if the string were not there */
+      document.addEventListener("pointerdown", function(e){
+        var c = document.body.classList;
+        if (!built || !c.contains("wnLightsUp") || !c.contains("waveMotion") || c.contains("focusMode") || c.contains("landing")) return;
+        if (e.clientY > 130) return;               // the string hangs in the top of the board
+        var t = e.target;
+        if (!t || !t.closest || !t.closest("#canvas")) return;   // the pen's layer, a sheet, the dock, a toast: theirs
+        if (t.closest("button, a, input, select, textarea, label, iframe, [role=button], [contenteditable]")) return;
+        var w = t.closest(".widget");
+        if (w && w.id !== "clockWidget") return;   // a card over the clock: the tap is the card's
+        var bs = svg.querySelectorAll(".wnBulb");
+        for (var i = 0; i < bs.length; i++){
+          var h = bs[i].querySelector(".wnHit"), r = h && h.getBoundingClientRect();
+          if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom){
+            var sw = bs[i].querySelector(".wnBulbSwing");
+            sw.classList.remove("swing"); void sw.getBBox(); sw.classList.add("swing");
+            return;
+          }
+        }
       });
       window.addEventListener("resize", function(){ if (built){ built = null; step(); } });
       /* the clock card moves or resizes (a scene, the lock, a board laid out after boot): lay the string out again */
@@ -36014,6 +36044,7 @@ window.Deckhand = {
   landing: Landing,                             // v7.7: needsPick()/show() (tests)
   season: Season,                               // v7.10: active()/apply() (tests)
   bell: Bell,                                   // v7.13: schoolDaysBetween() (tests)
+  embedURL: embedURL,                           // v7.69.1: what a pasted link becomes (test hook)
   sanitize: sanitize,                           // v7.13: the whitelist, for the tests that pin new fields
   parsePresetToken: parsePresetToken,           // v7.13: "0:30" → 0.5 (tests)
   lofiSides: function(){ var el = document.querySelector(".w-music"); return el && el._entry ? el._entry.api.sides() : null; },   // v7.10 test hook

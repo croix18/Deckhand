@@ -2,6 +2,32 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.69.1 — 2026-12-10
+
+**A PhET link that works.** The Slides card says "YouTube, PhET, GeoGebra and Desmos links work too". PhET's
+website no longer lets its pages be shown inside another page, so the link people copy from PhET, a simulation's
+own page (`phet.colorado.edu/en/simulations/fractions-intro`), came up as a blank card. The simulation itself
+can still be shown. **Now** a link to a simulation's page becomes the simulation: paste the page's address and
+the card loads the sim. A link in another language keeps its language. A link straight to a sim was always fine
+and is untouched. PhET's lists and its old Java sims have no version that can be shown and are left as they were.
+Desmos and GeoGebra were checked the same day and still load as they are.
+
+**The December lights no longer take taps from cards.** Each bulb on the string has a tap target a little bigger
+than the bulb (so a finger can swing it), and the string hangs over every card. A card's button under a bulb lost
+its tap to the bulb: the pencil or ✕ of a Slides card parked at the top of the board, for one. **Now** the bulbs
+take no tap themselves. A tap on a bulb over the clock or the bare board still swings it; a tap that lands on a
+button, a box to type in, or any card other than the clock goes to that, as if the string were not there. Found
+because GitHub's own test run of 7.69.0 could not press a Slides card's pencil: on that machine a bulb sat 0.8 of
+a pixel across the pencil's middle.
+
+**Two tests that failed for reasons of their own, found while releasing 7.69.0.** "The countdown counts school
+days" wrote its end dates as bare dates, which a browser reads as midnight in Greenwich: the evening before in
+Florida, so every count came out one short on a machine set to Croix's time zone. The card on the board was never
+wrong (it has always read its date on the board's own clock); the test now does the same and passes in both time
+zones. "Per-period decks" used two made-up phet.colorado.edu addresses as stand-in decks; PhET's "not found" page
+refuses to be framed, which the suite counts as an error. Its stand-ins are now pages of the suite's own server.
+That failure is what led to the PhET fix above.
+
 ## 7.69.0 — 2026-12-09
 
 **The next class gets a clean board.** Croix: "At the end of the period, my board switched yet all the ink stayed."

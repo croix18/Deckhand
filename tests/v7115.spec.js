@@ -378,7 +378,11 @@ test.describe("v7.13", () => {
     const sd = await page.evaluate(() => {
       const B = window.Deckhand.bell;
       const f = (a, b) => B.schoolDaysBetween(new Date(a), new Date(b));
-      return [f("2026-09-29T10:30", "2026-10-12"), f("2026-09-29T10:30", "2026-10-02"), f("2026-10-02T10:30", "2026-10-05"), f("2026-10-02T10:30", "2026-10-03"), f("2026-11-20T10:30", "2026-11-30")];
+      /* v7.69.1: the end dates carry a time, so they are read on the board's own clock. A bare "2026-10-12" is
+         midnight in Greenwich — the evening of the 11th in Florida — and every count came out one short on a
+         machine in Croix's time zone (the test passed only where the clock was UTC). The card itself always
+         read its date locally (makeEvent's target()). */
+      return [f("2026-09-29T10:30", "2026-10-12T00:00"), f("2026-09-29T10:30", "2026-10-02T00:00"), f("2026-10-02T10:30", "2026-10-05T00:00"), f("2026-10-02T10:30", "2026-10-03T00:00"), f("2026-11-20T10:30", "2026-11-30T00:00")];
     });
     ok(sd.join() === "9,3,1,0,1", "school days: " + sd.join());   // Thanksgiving week (Nov 23) is a no-school week in the file
     await dh.addW("addEventBtn"); await page.keyboard.press("Escape");
