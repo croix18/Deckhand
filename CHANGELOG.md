@@ -2,6 +2,37 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.69.0 — 2026-12-09
+
+**The next class gets a clean board.** Croix: "At the end of the period, my board switched yet all the ink stayed."
+A drawing made with the pen stayed up until Done or Clear, so when the bell changed the board for the next class,
+the last class's writing was still lying over it. **Now** a drawing belongs to the class it was made for. When the
+bell brings another class in, the drawing is cleared and the pen is put away, and a message says so for twelve
+seconds with **Undo**, which puts the drawing back (with its own Undo steps) and the pen as it was. **The calls
+made:** it never happens in the middle of a line: the pen has to have rested three seconds, and a tap on the tools
+counts as the pen in use. The class is the one the bell names, and in passing it is the class arriving, so what is
+written in passing for the class coming in stays. Lunch is nobody's class: 3rd period's drawing goes when they leave,
+and what is written over lunch is still there for 4th. HOWL Time is a class. A class is one meeting, so Friday's
+last class and Monday's first can share a name and Friday's drawing still goes. After the last bell the board is
+the next school day's first class's. A drawing brought back with Undo belongs to the class in the room and is not
+cleared again. An empty board with the pen out is left alone. The last class's Undo steps do not carry into the
+next class. A board with no bell schedule never clears by itself. On Home, and in a tab nobody is looking at,
+nothing is announced: the tab waits until it is looked at.
+
+**Hide tools.** Croix: "Another thing that I'd like to be able to do is minimize the pen stuff. Right now if I
+click done to hide it, it takes all the ink away. I want to be able to utilize the space, collapse it out of my way
+while leaving my ink up." **How to use it:** with the pen out, tap **Hide tools** (beside ⇄, above Done). The
+toolbar goes away, the drawing stays and the pen keeps writing, in the room the toolbar took as well. The pen's
+round button stays in its usual place, lit turquoise with a dot of the color in hand; tap it (or Draw, on the
+board) and the tools come back. **The calls made:** Done is unchanged: it is still the one tap that clears the
+drawing and goes back to the slides, and so are Escape, D and the clicker. The pen always comes out with its
+tools showing. The toolbar is the size it was on both sides (on a tall screen ⇄ gave up 8px of its width for the
+new button). The other corner tools stay put away while the pen is writing, as before.
+
+**Two smaller things found on the way.** Undo on "Drawing cleared" used to replace whatever had been drawn since
+the clear; it now puts the old drawing back under it. And the left-hand toolbar no longer scrolls on screens
+between 941 and 997 pixels tall (it goes three wide there now).
+
 ## 7.68.0 — 2026-12-01
 
 **The pen makes room for the website's Teacher button.** Croix: "I've moved the button a few times and I think this

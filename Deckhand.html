@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.68.0",
+  "appVersion": "7.69.0",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -467,6 +467,16 @@
   #inkBar .inkGroup.inkEdit{grid-template-columns:auto;}
   #inkBar .inkGroup.inkEdit{gap:2px;}
   #inkBar .inkGroup.inkNibGroup{grid-template-columns:auto;}   /* v7.61: Solve */
+  /* v7.69 (Croix: "I want to be able to utilize the space, collapse it out of my way while leaving my ink up"):
+     Hide tools folds the toolbar away to the pen's own button. The drawing stays and the pen keeps writing;
+     the button, lit, with a dot of the pen's color, brings the tools back. Done is still the way out. */
+  #inkBar .inkGroup.inkStow{grid-template-columns:auto;}
+  .inkTool.inkFoldBtn{font-size:13px; white-space:nowrap; padding:6px 8px;}
+  body.inking.inkFold:not(.landing) #inkBlob{display:inline-flex; opacity:1; background:var(--turq); color:var(--navy);}
+  body.inking.inkFold #inkBlob::after{content:""; position:absolute; right:-3px; top:-3px; width:15px; height:15px; border-radius:50%;
+    background:var(--inkNow, var(--navy)); border:2px solid var(--white); box-shadow:0 0 0 1px var(--navy);}
+  body.inking.inkFold #inkBlob.inkNoDot::after{display:none;}
+  body:has(#settingsWrap:not([hidden])) #inkBlob, body:has(#dayEditorWrap:not([hidden])) #inkBlob{visibility:hidden;}   /* (it would float over them) */
   .inkTool.inkIcon{min-width:44px; padding:6px;}
   .inkTool.inkIcon svg{display:block; width:20px; height:20px;}
   .inkSwatch.inkHi{border-radius:9px;}
@@ -495,9 +505,16 @@
     flex-direction:column; align-items:stretch; padding:10px 8px; transform-origin:0 50%;}
   body.inkLeft #inkBar .inkGroup{display:grid; grid-auto-flow:row; grid-template-columns:repeat(2, auto); justify-content:center; justify-items:center; gap:2px;}
   body.inkLeft #inkBar .inkGroup .inkTool:not(.inkSwatch){padding:6px 8px;}
+  /* v7.69: ⇄ beside Hide tools, one row — the column is no taller and no wider than it was (⇄ gives up 8px for it) */
+  body.inkLeft #inkBar .inkGroup.inkStow{grid-template-columns:auto auto; align-items:center; gap:0; padding:3px 1px;}
+  body.inkLeft #inkBar .inkGroup.inkStow .inkSideBtn{min-width:36px; padding:6px 2px;}
+  body.inkLeft #inkBar .inkGroup.inkStow .inkFoldBtn{font-size:12.5px; padding:6px 3px; min-width:0;}
   /* v7.57: the column is taller now — on a laptop-height screen (768) it goes three wide with
      smaller swatches, so it still fits top to bottom (the max-height + scroll is a safety net) */
-  @media (max-height: 940px){
+  @media (max-height: 1010px){   /* (v7.69: was 940 — the two-wide column is 974 tall, and between 941 and 997 it was taller than the screen and scrolled) */
+    body.inkLeft #inkBar .inkGroup.inkStow{padding:2px;}   /* v7.69: three wide, there is room for both at their own size */
+    body.inkLeft #inkBar .inkGroup.inkStow .inkSideBtn{min-width:40px; padding:6px 8px;}
+    body.inkLeft #inkBar .inkGroup.inkStow .inkFoldBtn{font-size:13px; padding:6px 5px;}
     body.inkLeft #inkBar{gap:5px; padding:8px 6px;}
     body.inkLeft #inkBar .inkGroup{grid-template-columns:repeat(3, auto); gap:1px; padding:2px;}
     body.inkLeft #inkBar .inkSwatch{width:30px; min-width:30px; height:30px; min-height:30px; margin:4px;}
@@ -6081,7 +6098,11 @@
   <div class="inkGroup inkNibGroup">
     <button class="inkTool" type="button" id="inkSolve" aria-pressed="true" aria-label="Solve: an answer after any line that ends with an equals sign, blurred until you tap it" title="Solve — an answer after any line that ends with =, blurred until you tap it">Solve</button>
   </div>
-  <button class="inkTool inkSideBtn" type="button" id="inkSide" aria-label="Move the pen tools to the other side" title="Move to the other side">&#8644;</button>
+  <!-- v7.69 (Croix: "collapse it out of my way while leaving my ink up"): Hide tools, under the side switch -->
+  <div class="inkGroup inkStow">
+    <button class="inkTool inkSideBtn" type="button" id="inkSide" aria-label="Move the pen tools to the other side" title="Move to the other side">&#8644;</button>
+    <button class="inkTool inkFoldBtn" type="button" id="inkFold" aria-label="Hide the pen tools. The drawing stays and the pen keeps writing" title="Hide the tools. The drawing stays and the pen keeps writing.">Hide tools</button>
+  </div>
   <button class="inkDone" type="button" id="inkDone" aria-label="Done — clear the drawing and go back to the slides">Done</button>
 </div>
 
@@ -16424,7 +16445,7 @@ var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.68.0",
+  appVersion: "7.69.0",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -31745,6 +31766,36 @@ var Ink = (function(){
   var lifted = new WeakMap();                   // a pen or marker stroke → {t0, t1, seq}: when it went down and up, and
   var commits = 0, curT0 = 0;                   //   which change it was (a scribble heard in pieces is put back together)
   var liftT = 0;                                //   when the pen last lifted, by its pointerup's own time (v7.62)
+  /* v7.69 (Croix: "collapse it out of my way while leaving my ink up"): the toolbar folded to the pen's button.
+     The pen is still armed, so the drawing stays and the next touch writes; only the tools are put away. */
+  var folded = false;
+  /* v7.69 (Croix: "At the end of the period, my board switched yet all the ink stayed."): a drawing belongs to the
+     class it was made for. `inkFor` is that class, by the bell (during passing, the class arriving); when the bell
+     brings another class in, the drawing goes and the pen is put away, with Undo — once the pen has rested, never
+     in the middle of a line. A board with no bells has one class all day and nothing is cleared. */
+  var inkFor = null, penAt = 0;
+  var T = { rest: 3000, steady: 2000, tick: 1000, undo: 12000 };   // how long the pen rests first; how long the new class must hold; how often the bell is asked; the Undo's wait (tests shorten these)
+  var seen = null, seenAt = 0;                  // the class the bell last named that is not the drawing's, and since when
+  /* the class this board is for, as one MEETING of it — "5th@2026-12-09": the class in the room, in passing the one
+     arriving, with no class in the building the next one to come (tonight's writing is tomorrow's first class's).
+     The day is part of it: Friday's last class and Monday's first can carry the same name. Lunch is nobody's class:
+     its board is the class's that comes back from it, so what is written over lunch is still there for them. */
+  function classNow(){
+    try {
+      var d = now(), st = Bell.statusAt(d), l = null, at = d.getTime(), lunch = /^lunch$/i;
+      if (st.type === "in"){
+        l = st.label;
+        if (lunch.test(l) && st.nextIdx >= 0) l = st.blocks[st.nextIdx];
+      } else if (st.type === "passing"){
+        l = st.next;
+        if (lunch.test(l) && st.nextIdx + 1 < st.blocks.length) l = st.blocks[st.nextIdx + 1];
+      } else if (st.type === "next"){
+        l = st.label; at += st.remainMs || 0;
+      }
+      return l ? l + "@" + dateKey(new Date(at)) : null;
+    } catch(e){ return null; }
+  }
+  function claim(){ inkFor = classNow(); }       // the drawing on the board is this class's
   /* when an input event happened: its own time stamp, on the page's clock — a pen lifted and set down again 40 ms apart
      is 40 ms apart even when the page was busy drawing in between and heard the second touch later; else now */
   function evTime(e){ var now = performance.now(), t = e && e.timeStamp; return t > 0 && t <= now + 1 ? t : now; }
@@ -32257,6 +32308,7 @@ var Ink = (function(){
     if (!hist.length) return;
     var was = items;
     items = hist.pop(); sel = null; dropStroke(); redraw();
+    if (!was.length) claim();                    // v7.69: brought back onto a clean board, it is this class's
     nibSync();                                   // v7.61
     nibUnhide(was);
     var np = nibPad();                           // v7.62: the answers a scribble hid, shown again
@@ -32295,6 +32347,11 @@ var Ink = (function(){
       b.setAttribute("aria-pressed", b.dataset.tool === tool ? "true" : "false");
     });
     var f = $("inkFill"); if (f) f.setAttribute("aria-pressed", fill ? "true" : "false");
+    var sb = $("inkBlob");                       // v7.69: folded, the pen's button wears the color in hand
+    if (sb){
+      sb.style.setProperty("--inkNow", color);
+      sb.classList.toggle("inkNoDot", tool === "erase" || tool === "lasso");
+    }
   }
   /* v7.57: a tool by name. The highlighter has no button — its swatches are the tool; leaving it
      for a pen tool takes back the last pen color */
@@ -32323,15 +32380,77 @@ var Ink = (function(){
     armed = !!on;
     if (armed){ try { CcardPop.close(); PickPop.close(); } catch(e){} }   // v7.35: the pen and the cards don't share the corner (v7.41: nor the picker)
     document.body.classList.toggle("inking", armed);
-    bar.hidden = !armed;
     ["inkBtn", "inkBlob"].forEach(function(id){
       var b = $(id); if (b) b.setAttribute("aria-pressed", armed ? "true" : "false");
     });
+    fold(false);                                 // v7.69: the pen always comes out with its tools, and is put away whole
     if (armed){ fit(); paintBar(); }
     else {
       if (cur || pid !== null){ endStroke(); }   // v7.55: a pointer still down is let go too
       dropSel();                                 // v7.57
     }
+  }
+  /* v7.69: the tools away (the pen stays armed, the drawing stays), or back. Folded, the pen's own button shows —
+     on the board as well as on the stage — and a tap on it, or on Draw in the dock, opens the tools again. */
+  var BLOB_SAYS = null;
+  function fold(on){
+    penAt = performance.now();                   // (the tools put away or brought back is the pen in use)
+    folded = !!on && armed;
+    document.body.classList.toggle("inkFold", folded);
+    bar.hidden = !armed || folded;
+    var sb = $("inkBlob");
+    if (sb){
+      if (BLOB_SAYS === null) BLOB_SAYS = sb.getAttribute("aria-label") || "";
+      var say = folded ? "Show the pen tools" : BLOB_SAYS;
+      sb.setAttribute("aria-label", say);
+      if (folded) sb.title = say; else sb.removeAttribute("title");
+    }
+    if (folded){
+      dropSel();                                 // a frame with no tools to act on it is let go
+      try { var a = document.activeElement; if (a && bar.contains(a)) a.blur(); } catch(e){}
+    }
+  }
+  /* the pen's button and Draw: out with the tools; folded, the tools back; open, the one way out (finish) */
+  function press(){ penAt = performance.now(); if (!armed) arm(true); else if (folded) fold(false); else finish(); }
+  /* v7.69: the bell brought another class in — their board is clean. Asked once a second; nothing happens over an
+     empty board (it is simply the new class's), in the middle of a stroke, or until the pen has rested. */
+  function classTick(){
+    if (document.hidden) return;                 // a board nobody is looking at waits (the toast would come and go unseen)
+    var c = classNow();
+    if (!items.length && !cur){
+      if (c !== inkFor) hist = [];               // the last class's drawing is not one tap of Undo away from this one
+      inkFor = c; return;
+    }
+    if (c === inkFor){ seen = null; return; }
+    /* the bell must say so for a couple of seconds: at midnight before a week turns over, the day changes a moment
+       before the week does, and for that moment the schedule names a class that is not coming */
+    if (c !== seen){ seen = c; seenAt = performance.now(); }
+    if (performance.now() - seenAt < T.steady) return;
+    if (pid !== null || cur || lasso || drag) return;
+    if (performance.now() - penAt < T.rest) return;
+    newClass(c);
+  }
+  function newClass(c){
+    var had = items.slice(), hh = hist.slice(), wasArmed = armed, wasFolded = folded;
+    items = []; hist = []; sel = null; cur = null; redraw();
+    nibSync();                                   // the answers go with the drawing
+    inkFor = c;
+    var staged = document.body.classList.contains("focusMode");
+    if (wasArmed){
+      arm(false);
+      try { if (staged) Canvas.dockMin(true); } catch(e){}
+      try { Canvas.refocusDeck(); } catch(e){}
+    }
+    if (document.body.classList.contains("landing")) return;   // Home: nothing was showing, nothing to say
+    Undo.show("New class: the drawing was cleared", function(){
+      if (cur || pid !== null) endStroke();
+      var since = items;                         // anything drawn since stays, on top
+      hist = since.length ? hh.concat([had]) : hh;
+      items = had.concat(since); sel = null; claim(); redraw();   // kept, it is this class's now
+      nibSync();
+      if (wasArmed && !armed && !document.body.classList.contains("landing")){ arm(true); fold(wasFolded); }
+      else if (!armed){ try { Canvas.refocusDeck(); } catch(e){} }
+    }, null, T.undo);
   }
   /* v7.15 (Croix, after class: "It was awkward to walk over, clear the screen, click done,
      collapse the bar, click back into the slides frame, to continue the lesson"): leaving the
@@ -32349,7 +32468,10 @@ var Ink = (function(){
     try { if (document.body.classList.contains("focusMode")) Canvas.dockMin(true); } catch(e){}
     try { Canvas.refocusDeck(); } catch(e){}
     if (had.length) Undo.show("Drawing cleared", function(){
-      items = had; hist = hh; redraw();          // v7.57: its history comes back with it
+      if (cur || pid !== null) endStroke();
+      var since = items;                         // v7.69: what was drawn since the clear stays, on top
+      hist = since.length ? hh.concat([had]) : hh;   // v7.57: its history comes back with it
+      items = had.concat(since); sel = null; claim(); redraw();   // (v7.69: for the class in the room)
       nibSync();                                 // v7.61: and the answers, as they were (shown ones shown)
       try { Canvas.refocusDeck(); } catch(e){}    // the Undo tap took the keys; give them back
     });
@@ -32361,6 +32483,7 @@ var Ink = (function(){
       if (cur.kind === "shape" && Math.abs(cur.a.x - cur.b.x) < 4 && Math.abs(cur.a.y - cur.b.y) < 4) keep = false;   // a tap is not a shape
       if (keep && (scribbleOut(cur) || scribbleJoin(cur))){ cur = null; keep = false; }   // v7.62: scribbled out — what it lay over went, and the scribble with it
       if (keep){
+        if (!items.length) claim();              // v7.69: the first mark on a clean board is this class's
         snap();
         items.push(cur);
         if (cur.kind === "stroke" && (cur.mode === "pen" || cur.mode === "marker")) lifted.set(cur, { t0: curT0, t1: liftT || performance.now(), seq: commits });   // v7.62
@@ -32374,6 +32497,7 @@ var Ink = (function(){
     if (drag){ landDrag(); }
     if (pid !== null){ try { cv.releasePointerCapture(pid); } catch(_){} }
     pid = null;
+    penAt = performance.now();                   // v7.69: the pen was just in use
     present();
   }
   function pickLasso(poly){
@@ -32414,6 +32538,7 @@ var Ink = (function(){
   function down(e){
     if (!armed || pid !== null) return;        // one finger draws; a second is ignored
     if (Alarm.isOn()) return;
+    penAt = performance.now();                   // v7.69
     pid = e.pointerId;
     try { cv.setPointerCapture(pid); } catch(_){}
     var p = pt(e);
@@ -32541,7 +32666,7 @@ var Ink = (function(){
       cv.addEventListener("lostpointercapture", up);
       cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
       /* palette taps must not reach the board (or steal a stroke) */
-      bar.addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+      bar.addEventListener("pointerdown", function(e){ penAt = performance.now(); e.stopPropagation(); });   // (v7.69: a tap on the tools is the pen in use)
       bar.addEventListener("click", function(e){
         var b = e.target.closest("button"); if (!b) return;
         if (b.dataset.color){ pickColor(b.dataset.color); }
@@ -32556,18 +32681,31 @@ var Ink = (function(){
         else if (b.id === "inkSolve"){ cfg.ui.inkSolve = !nibOn; nibApply(); }   // v7.61
         else if (b.id === "inkClear"){ clearAll(); }
         else if (b.id === "inkDone"){ finish(); return; }
+        else if (b.id === "inkFold"){                         // v7.69: the tools away, the drawing and the pen stay
+          fold(true);
+          if (e.detail === 0){ try { $("inkBlob").focus(); } catch(_){} }   // by the keyboard: on to the button that brings them back
+          return;
+        }
         else if (b.id === "inkSide"){ cfg.ui.inkSide = cfg.ui.inkSide === "right" ? "left" : "right"; side(); }   // v7.28
         paintBar();
       });
-      wireButton($("inkBtn"), function(){ if (armed) finish(); else arm(true); });
-      var sb = $("inkBlob"); if (sb) wireButton(sb, function(){ if (armed) finish(); else arm(true); });
+      wireButton($("inkBtn"), press);            // v7.69: folded, Draw and the pen's button bring the tools back
+      var sb = $("inkBlob"); if (sb) wireButton(sb, press);
       document.addEventListener("deckhand:home", function(){ arm(false); });
+      claim();
+      setInterval(classTick, T.tick);            // v7.69: the next class gets a clean board
     },
     toggle: function(){ if (armed) finish(); else arm(true); },
     finish: finish,                              // v7.15: clear, fold, hand the slides the keys
     side: side,                                  // v7.28: re-read cfg.ui.inkSide
     arm: arm,
     isArmed: function(){ return armed; },
+    fold: fold,                                  // v7.69: the tools away or back (the pen stays armed)
+    isFolded: function(){ return folded; },
+    classTick: classTick,                        // v7.69 test hooks: ask the bell now; the waits; whose drawing it is
+    T: T,
+    drawnFor: function(){ return inkFor; },
+    classNow: classNow,
     clear: clearAll,
     deselect: dropSel,                           // v7.57: Escape lets go of a selection first
     deleteSel: deleteSel,                        // v7.57: Delete / Backspace
