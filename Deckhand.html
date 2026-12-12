@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.69.1",
+  "appVersion": "7.70.0",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -435,6 +435,10 @@
   }
   body.inking #ink{pointer-events:auto; cursor:crosshair;}
   body.landing #ink{display:none;}
+  /* v7.70 (Croix: "I can write on the screen with the pointer and it'll glow with like rainbow effect for a few seconds
+     then fade away"): the Pointer's layer, over the ink and under the toolbar; it takes no input (the pen's canvas does) */
+  #inkGlow{position:fixed; inset:0; z-index:14; pointer-events:none; width:100vw; height:100vh;}
+  body.landing #inkGlow{display:none;}
   /* v7.61: Nib's answers over the pen's ink — the same box and the same rules, one step above it in the page */
   #inkNib{position:fixed; inset:0; z-index:14; pointer-events:none;}
   #inkNib nib-pad{position:absolute; inset:0; display:block; --nib-ink:#17324D; --nib-paper:#F8F2E4; --nib-answer:#8A6A10;}
@@ -463,10 +467,12 @@
   #inkBar .inkGroup{display:grid; grid-auto-flow:row; gap:0;}
   #inkBar .inkGroup.inkColors{grid-template-columns:repeat(7, auto);}
   #inkBar .inkGroup.inkTools, #inkBar .inkGroup.inkSizes{grid-template-columns:repeat(2, auto);}
+  #inkBar .inkGroup.inkTools{grid-template-columns:repeat(3, auto);}   /* v7.70: with the Pointer, three across — the band stays two rows deep */
   #inkBar .inkGroup.inkShapes{grid-template-columns:repeat(4, auto);}
   #inkBar .inkGroup.inkEdit{grid-template-columns:auto;}
   #inkBar .inkGroup.inkEdit{gap:2px;}
-  #inkBar .inkGroup.inkNibGroup{grid-template-columns:auto;}   /* v7.61: Solve */
+  #inkBar .inkGroup.inkNibGroup{grid-template-columns:auto;}   /* v7.61: Solve (v7.70: ★ under it in the bottom band; beside it on the left) */
+  #inkFav[aria-pressed="true"] svg{fill:currentColor;}           /* v7.70: lit, the saved pen — a filled star */
   /* v7.69 (Croix: "I want to be able to utilize the space, collapse it out of my way while leaving my ink up"):
      Hide tools folds the toolbar away to the pen's own button. The drawing stays and the pen keeps writing;
      the button, lit, with a dot of the pen's color, brings the tools back. Done is still the way out. */
@@ -476,7 +482,18 @@
   body.inking.inkFold #inkBlob::after{content:""; position:absolute; right:-3px; top:-3px; width:15px; height:15px; border-radius:50%;
     background:var(--inkNow, var(--navy)); border:2px solid var(--white); box-shadow:0 0 0 1px var(--navy);}
   body.inking.inkFold #inkBlob.inkNoDot::after{display:none;}
+  body.inking.inkFold #inkBlob.inkRainbow::after{background:conic-gradient(#ff3b3b, #ffb000, #3ccf3c, #1ec8e6, #3d5cff, #c23dff, #ff3b3b);}   /* v7.70: the Pointer in hand */
   body:has(#settingsWrap:not([hidden])) #inkBlob, body:has(#dayEditorWrap:not([hidden])) #inkBlob{visibility:hidden;}   /* (it would float over them) */
+  /* v7.70 (Croix: "I also got annoyed reopening to hide it every single slide I want to draw on."): Done by the pen's
+     button while the tools are hidden — in the magnifier's slot (the magnifier is put away while the pen is out):
+     under the button on the left edge, beside it in the bottom-right row. A navy pill like the corner buttons. */
+  #inkDoneBlob{position:fixed; z-index:900001; display:none; right:80px; bottom:16px; height:44px; min-width:44px; padding:0 16px;
+    border:0; border-radius:999px; background:var(--navy); color:var(--white); font:inherit; font-weight:900; font-size:14px;
+    box-shadow:3px 4px 0 var(--shadow); cursor:pointer; opacity:1;}
+  body.inking.inkFold:not(.landing) #inkDoneBlob{display:inline-flex; align-items:center; justify-content:center;}
+  body.inkLeft #inkDoneBlob{right:auto; bottom:auto; left:12px; top:var(--rZoom, calc(50% + 6px));}
+  #inkDoneBlob:focus-visible{outline:3px solid var(--turq); outline-offset:2px;}
+  body:has(#settingsWrap:not([hidden])) #inkDoneBlob, body:has(#dayEditorWrap:not([hidden])) #inkDoneBlob{visibility:hidden;}
   .inkTool.inkIcon{min-width:44px; padding:6px;}
   .inkTool.inkIcon svg{display:block; width:20px; height:20px;}
   .inkSwatch.inkHi{border-radius:9px;}
@@ -495,26 +512,24 @@
   body.focusMode #inkBar .inkGroup{background:rgba(248,242,228,.7);}
   @keyframes inkPop{from{opacity:0; transform:scale(.6);} to{opacity:1; transform:none;}}
   @media (prefers-reduced-motion: reduce){ body.focusMode #inkBar{animation:none;} }
-  @media (max-width: 780px), (max-height: 540px){ #ink, #inkNib, #inkBar, #inkBtn, #inkBlob, #zoomBlob{display:none !important;} }
+  @media (max-width: 780px), (max-height: 540px){ #ink, #inkGlow, #inkNib, #inkBar, #inkBtn, #inkBlob, #inkDoneBlob, #zoomBlob{display:none !important;} }   /* (v7.70: and Done by the button) */
   /* v7.28 (Croix: "Can I have a vertical pen menu on the left side of the screen. It's awkward to
      walk across the board every time to click it open"): the pen tools stand up along the left
-     edge, centred, and the pen and magnifier blobs sit there too; ⇄ on the bar sends them back to
-     the right (cfg.ui.inkSide, remembered) */
-  .inkSideBtn{font-size:20px;}
+     edge, centred, and the pen and magnifier blobs sit there too; ⇄ on the bar sent them back to
+     the right (v7.70: the side is Settings → General → Drawing → Pen tools, cfg.ui.penSide; the ⇄ is gone) */
   body.inkLeft #inkBar{right:auto; bottom:auto; left:14px; top:0; bottom:0; margin:auto 0; height:max-content;
     flex-direction:column; align-items:stretch; padding:10px 8px; transform-origin:0 50%;}
   body.inkLeft #inkBar .inkGroup{display:grid; grid-auto-flow:row; grid-template-columns:repeat(2, auto); justify-content:center; justify-items:center; gap:2px;}
   body.inkLeft #inkBar .inkGroup .inkTool:not(.inkSwatch){padding:6px 8px;}
-  /* v7.69: ⇄ beside Hide tools, one row — the column is no taller and no wider than it was (⇄ gives up 8px for it) */
-  body.inkLeft #inkBar .inkGroup.inkStow{grid-template-columns:auto auto; align-items:center; gap:0; padding:3px 1px;}
-  body.inkLeft #inkBar .inkGroup.inkStow .inkSideBtn{min-width:36px; padding:6px 2px;}
-  body.inkLeft #inkBar .inkGroup.inkStow .inkFoldBtn{font-size:12.5px; padding:6px 3px; min-width:0;}
+  /* v7.69: ⇄ beside Hide tools, one row. v7.70: Hide tools alone — one full-width row, a full 44px tall */
+  body.inkLeft #inkBar .inkGroup.inkStow{grid-template-columns:1fr; justify-items:stretch; gap:0; padding:3px;}
+  body.inkLeft #inkBar .inkGroup.inkStow .inkFoldBtn{font-size:13px; padding:6px 4px; min-width:0; min-height:44px;}
   /* v7.57: the column is taller now — on a laptop-height screen (768) it goes three wide with
      smaller swatches, so it still fits top to bottom (the max-height + scroll is a safety net) */
-  @media (max-height: 1010px){   /* (v7.69: was 940 — the two-wide column is 974 tall, and between 941 and 997 it was taller than the screen and scrolled) */
-    body.inkLeft #inkBar .inkGroup.inkStow{padding:2px;}   /* v7.69: three wide, there is room for both at their own size */
-    body.inkLeft #inkBar .inkGroup.inkStow .inkSideBtn{min-width:40px; padding:6px 8px;}
-    body.inkLeft #inkBar .inkGroup.inkStow .inkFoldBtn{font-size:13px; padding:6px 5px;}
+  /* v7.70: the Pointer adds a row to the two-wide column (1026 px tall, + 24 px of room): three wide below 1060 px */
+  @media (max-height: 1059px){   /* (v7.69: was 940 — the two-wide column is 974 tall, and between 941 and 997 it was taller than the screen and scrolled; v7.70: was 1010) */
+    body.inkLeft #inkBar .inkGroup.inkStow{grid-template-columns:1fr; padding:2px;}   /* v7.70: Hide tools alone, the column's width */
+    body.inkLeft #inkBar .inkGroup.inkStow .inkFoldBtn{font-size:13px; padding:6px 5px; min-height:44px;}
     body.inkLeft #inkBar{gap:5px; padding:8px 6px;}
     body.inkLeft #inkBar .inkGroup{grid-template-columns:repeat(3, auto); gap:1px; padding:2px;}
     body.inkLeft #inkBar .inkSwatch{width:30px; min-width:30px; height:30px; min-height:30px; margin:4px;}
@@ -2099,6 +2114,10 @@
     background:var(--paleturq); border:none; border-radius:999px; padding:4px 12px; min-height:44px;
   }
   .dwTools{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;}
+  /* v7.70: the pen over the slides was asked for with a Sketch Pad on the stage — the pad's own tools say "here" */
+  .dwTools.dwNudge{outline:3px solid var(--turq); outline-offset:3px; border-radius:12px; animation:dwNudge .4s ease-out 3;}
+  @keyframes dwNudge{0%{box-shadow:0 0 0 0 rgba(64,224,208,.8);} 100%{box-shadow:0 0 0 14px rgba(64,224,208,0);}}
+  @media (prefers-reduced-motion: reduce){ .dwTools.dwNudge{animation:none;} }
   .dwChips{display:flex; gap:6px;}
   .dwChip{
     width:clamp(32px, 7cqw, 44px); height:clamp(32px, 7cqw, 44px);
@@ -2358,6 +2377,20 @@
   @media (hover:hover){ #fsBtn:hover, #inkBlob:hover, #zoomBlob:hover{opacity:1;} }
   #fsBtn:focus-visible, #inkBlob:focus-visible{opacity:1; outline:3px solid var(--turq); outline-offset:2px;}
   #inkBlob{right:24px; bottom:16px; display:none;}
+  /* v7.70 (Croix: "can you make the pen icon movable so if I want to move it to the bottom, I just drag the icon to the
+     bottom"): the pen's button is dragged between its two homes — the left edge and the bottom right. While it is
+     dragged it follows the finger, and two dashed rings show where it can land; the one the finger points at is lit. */
+  #inkBlob{touch-action:none;}
+  #inkBlob.inkBlobDrag{opacity:1; transition:none; cursor:grabbing;}
+  .inkSpot{position:fixed; z-index:900000; width:52px; height:52px; border-radius:50%; border:3px dashed var(--navy); box-sizing:border-box;
+    background:rgba(255,255,255,.55); color:var(--navy); display:flex; align-items:center; justify-content:center; pointer-events:none;}
+  .inkSpot[hidden]{display:none;}
+  .inkSpot svg{width:20px; height:20px; opacity:.35;}
+  .inkSpot.lit{background:var(--turq);}
+  .inkSpot.lit svg{opacity:.8;}
+  #inkSpotL{left:8px; top:calc(50% - 54px);}
+  #inkSpotR{right:20px; bottom:12px;}
+  body.hasHomeTab #inkSpotR{right:calc(20px + var(--homeTab, 0px));}
   /* v7.21 zoom: the magnifier sits left of the pen; zoomed, the bar takes its place */
   #zoomBlob{right:80px; bottom:16px; display:none;}
   /* v7.35 the comment-card blob, third in the row; a badge counts the cards still owed.
@@ -2385,6 +2418,10 @@
   #pkBlob:focus-visible{opacity:1; outline:3px solid var(--turq); outline-offset:2px;}
   body.inkLeft #pkBlob{right:auto; bottom:auto; left:12px; top:var(--rPk, calc(50% + 116px));}
   body.focusMode:not(.landing):has(.w-picker.wFull) #pkBlob{display:none !important;}   /* the picker itself is on the stage */
+  /* v7.70 (Croix: "I had two different pens in the canvas page on, one on the side and one on the bottom. Fix that."):
+     a Sketch Pad on the stage has its own pen along its bottom — the pen over the slides is not offered beside it
+     (its slot stays empty: every tool keeps its own place) */
+  body.focusMode:not(.landing):has(.w-draw.wFull) #inkBlob, body.focusMode:not(.landing):has(.w-draw.wFull) #inkDoneBlob{display:none !important;}
   /* the quick tools say what they are: for a few seconds when a card takes the stage (BlobTips),
      and under a pointer. To the side of the left-hand stack; above the right-hand row. */
   /* a label is part of its button: a tap on it is a tap on the button (it took no taps at
@@ -2402,7 +2439,7 @@
   body:not(.inkLeft) #pkBlob .blobTip{left:50%; top:auto; bottom:calc(100% + 10px); transform:translateX(-50%);}
   @media (prefers-reduced-motion: reduce){ .blobTip, body.blobTips .blobTip{transition:none;} }
   /* a ringing timer has the screen: nothing of the corner tools sits on "Tap anywhere to dismiss" */
-  body:has(#alarm.on:not(.calm)) #ccBlob, body:has(#alarm.on:not(.calm)) #pkBlob, body:has(#alarm.on:not(.calm)) #inkBlob, body:has(#alarm.on:not(.calm)) #zoomBlob{visibility:hidden;}
+  body:has(#alarm.on:not(.calm)) #ccBlob, body:has(#alarm.on:not(.calm)) #pkBlob, body:has(#alarm.on:not(.calm)) #inkBlob, body:has(#alarm.on:not(.calm)) #inkDoneBlob, body:has(#alarm.on:not(.calm)) #zoomBlob{visibility:hidden;}   /* (v7.70: Done by the button too) */
   .quickNote{display:none; font-weight:700; font-size:14px; color:var(--teal); text-align:center;}
   .fromMenu .quickNote{display:block;}
   #ccBlob.pulse, #pkBlob.pulse{opacity:1; animation:blobPulse 1.3s ease-out 4;}
@@ -2588,6 +2625,16 @@
      these rules applies, and the pen on the left never needed them. The link itself is the site's: never touched. */
   body.hasHomeTab:not(.inkLeft) #inkBlob{right:calc(24px + var(--homeTab, 0px));}
   body.hasHomeTab:not(.inkLeft) #zoomBlob{right:calc(80px + var(--homeTab, 0px));}
+  body.hasHomeTab:not(.inkLeft) #inkDoneBlob{right:calc(80px + var(--homeTab, 0px));}   /* v7.70: Done, in the magnifier's slot */
+  /* v7.70 review: zoomed with the pen out, the magnifier's slot is the zoom bar's — and the Done showing there was the
+     zoom's, so a tap meant to put the pen away turned the zoom off. Zoomed, the pen's Done moves out of the bar's way:
+     on the left one slot further down the rail (the comment cards' slot, empty while the pen is out), on the right
+     straight above the pen's button. (After the rules above: these win on specificity or on order.) The zoom bar is
+     54 px tall where a round button is 44, so the slot alone left 2 px (left) and 4 px (right) between the bar and
+     this Done — two different Dones under one finger on an infrared panel; it stands 8 px clear of the bar now. */
+  body.zooming.inkLeft #inkDoneBlob{top:calc(var(--rCc, calc(50% + 62px)) + 6px);}
+  body.zooming:not(.inkLeft) #inkDoneBlob{right:24px; bottom:76px;}
+  body.zooming.hasHomeTab:not(.inkLeft) #inkDoneBlob{right:calc(24px + var(--homeTab, 0px));}
   body.hasHomeTab:not(.inkLeft) #zoomBar{right:calc(80px + var(--homeTab, 0px));}
   body.hasHomeTab:not(.inkLeft) #ccBlob{right:calc(136px + var(--homeTab, 0px));}
   body.hasHomeTab:not(.inkLeft) #pkBlob{right:calc(192px + var(--homeTab, 0px));}
@@ -5075,7 +5122,7 @@
           <button class="popItem" id="sceneBtn" type="button" aria-expanded="false" aria-haspopup="true">Scenes <span class="popSub">new, duplicate, rename, delete</span></button>
           <button class="popItem" id="homeBtn" type="button">Home <span class="popSub">pick the week <span class="kbd">(H)</span></span></button>
           <button class="popItem" id="soundBtn" type="button" aria-pressed="true">Sound On</button>
-          <button class="popItem" id="slidesBtn" type="button" aria-pressed="true">Slides after the bell <span class="popSub">on</span></button>
+          <button class="popItem" id="slidesBtn" type="button" aria-pressed="false">Slides after the bell <span class="popSub">off</span></button>
         </div>
       </div>
     </div>
@@ -5609,6 +5656,18 @@
             </div>
             <div class="fGroup">
               <div class="fSection">Drawing</div>
+              <!-- v7.70 (Croix: "At some point it switched to the bottom of the screen."): the pen's side lives here now, out
+                   of reach of a stray touch; ("I also got annoyed reopening to hide it every single slide I want to draw on.")
+                   and Hide tools can stay put -->
+              <div class="fGrid c2">
+                <div class="fField">
+                  <label class="fLabel" for="sPenSide">Pen tools</label>
+                  <select class="setSelect" id="sPenSide"><option value="left">On the left edge</option><option value="right">Along the bottom right</option></select>
+                  <div class="fHint">Where the pen&rsquo;s button and its tools sit over the slides.</div>
+                </div>
+              </div>
+              <label class="fCheck"><input type="checkbox" id="sPenHide"> Keep the pen tools hidden while I write</label>
+              <div class="fHint">The pen comes out with its tools put away. Its button brings them up, and they fold again when you write. Hide tools on the toolbar turns this on; uncheck it here to have the toolbar stay up.</div>
               <label class="fCheck"><input type="checkbox" id="sScribble"> Scribble over writing to rub it out</label>
               <div class="fHint">With the pen over the slides and on the Sketch Pad: go back and forth over what you drew and it goes, with Undo. A scribble over nothing stays, and the highlighter never rubs out.</div>
               <div class="fGrid c2">
@@ -5700,10 +5759,14 @@
                   <input class="setInput" type="number" id="sStSecs" step="5" min="5" max="300">
                 </div>
                 <div class="fField">
-                  <label class="fCheck"><input type="checkbox" id="sStCard"> A message at zero, then the slides</label>
+                  <label class="fCheck"><input type="checkbox" id="sStCard"> A message at zero</label>
                   <input class="setInput" type="text" id="sStMsg" maxlength="60" placeholder="Still standing? Comment card." aria-label="The message at zero">
                 </div>
               </div>
+              <!-- v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): the hand-off to the slides is a
+                   switch, off unless he turns it on (cfg.ui.slidesBell) -->
+              <label class="fCheck"><input type="checkbox" id="sStSlides"> When it ends, bring up the slides</label>
+              <div class="fHint">Off: the count ends on the board and the slides wait for a tap. &#8942; &rarr; Slides after the bell is the same switch.</div>
               <div class="fGrid c3">
                 <label class="fCheck"><input type="checkbox" id="sPmOn"> Music in passing time</label>
                 <div class="fField">
@@ -5724,12 +5787,12 @@
               <div class="fGrid c3">
                 <label class="fCheck"><input type="checkbox" id="sStPledge"> Flag alone at the day&rsquo;s first bell</label>
                 <div class="fField">
-                  <label class="fLabel" for="sStPledgeMin">&hellip;for (min), then the slides</label>
+                  <label class="fLabel" for="sStPledgeMin">&hellip;for (min)</label>
                   <input class="setInput" type="number" id="sStPledgeMin" step="1" min="1" max="10">
                 </div>
               </div>
               <div class="stPer" id="sStPer" aria-label="Seconds per period"></div>
-              <div class="fHint">The clock becomes the count when a class begins (Lunch excepted), then hands off to a Slides card if the scene has one. While it runs, Space restarts it and R stands it down. A scene needs a clock to run it. <b>Music in passing time</b> starts when a class lets out and fades away during the settle-in, gone before its last ten seconds tick (with no settle-in, it fades over ten seconds at the bell). It stays quiet while the Music card is already playing; the Now Playing pill pauses it.</div>
+              <div class="fHint">The clock becomes the count when a class begins (Lunch excepted), then, with <b>When it ends, bring up the slides</b> on, hands off to a Slides card if the scene has one. While it runs, Space restarts it and R stands it down. A scene needs a clock to run it. <b>Music in passing time</b> starts when a class lets out and fades away during the settle-in, gone before its last ten seconds tick (with no settle-in, it fades over ten seconds at the bell). It stays quiet while the Music card is already playing; the Now Playing pill pauses it.</div>
             </div>
             <div class="fGroup">
               <div class="fSection">Wrap-up at the bell</div>
@@ -5989,6 +6052,8 @@
      card isn't on screen — minimized, behind a staged deck, or on Home — this pill is the pause. -->
 <button id="nowPlaying" type="button" hidden title="Drag to move it; tap to pause"><span class="npGrip" aria-hidden="true"></span><span class="npBars" aria-hidden="true"><i></i><i></i><i></i></span><span class="npName">Music</span><span class="npStop">Pause</span></button>
 <canvas id="ink" aria-hidden="true"></canvas>
+<!-- v7.70: the Pointer's own layer — its glowing lines, which fade by themselves and are never part of the drawing -->
+<canvas id="inkGlow" aria-hidden="true"></canvas>
 <!-- v7.61 (Croix: "Leave it all and bring the solver"): Nib over the pen. What the pen and the marker write over the
      board is read, and a line that ends with "=" gets its answer after it, blurred until it is tapped. This layer
      draws only the answers and takes no input: the pen's canvas under it asks it what a tap landed on. Its <nib-pad> is
@@ -5998,6 +6063,10 @@
 <!-- v7.15 (Croix: "When the slides are up, I would like the ink to be a pop up… semi
      transparent and start in bottom right corner alongside the bottom menu blob") -->
 <button id="inkBlob" type="button" aria-label="Draw over the slides" aria-pressed="false"><svg class="wIcon"><use href="#i-pencil"/></svg></button>
+<!-- v7.70 (Croix: "I also got annoyed reopening to hide it every single slide I want to draw on."): with the tools kept
+     hidden, Done would be a tap away behind the pen's button — it sits right by the button instead, while the tools
+     are hidden (in the magnifier's slot, empty while the pen is out) -->
+<button id="inkDoneBlob" type="button" aria-label="Done — clear the drawing and go back to the slides">Done</button>
 <!-- v7.21 (Croix: "students claiming they can't see from the back row… what I'd really like is a way
      to zoom"): the magnifier beside the pen on a staged card; zoomed, a bar with − / + / Done -->
 <button id="zoomBlob" type="button" aria-label="Zoom in on the slide"><svg class="wIcon"><use href="#i-zoom"/></svg></button>
@@ -6078,6 +6147,9 @@
     <button class="inkTool inkIcon" type="button" data-tool="marker" aria-label="Marker" title="Marker" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 3.5l6 6-8 8-6-6z"/><path d="M6.5 11.5L3 18l3 3 6.5-3.5"/></svg></button>
     <button class="inkTool inkIcon" type="button" data-tool="erase" id="inkEraser" aria-label="Eraser" title="Eraser" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.5l9.5-9.5 5 5L10 20.5H7.5z"/><path d="M9.5 11l5 5"/><path d="M12 20.5h8"/></svg></button>
     <button class="inkTool inkIcon" type="button" data-tool="lasso" aria-label="Lasso — circle what you drew to move or resize it" title="Lasso — circle what you drew to move or resize it" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="10" rx="8" ry="5.5" stroke-dasharray="3 3.2"/><path d="M8.5 15c-1.5 2.5.5 5 3 5"/></svg></button>
+    <!-- v7.70 (Croix: "can I get a pointer button like I think Samsung notes has. I can write on the screen with the pointer and
+         it'll glow with like rainbow effect for a few seconds then fade away"): the Pointer — a glowing line, never ink -->
+    <button class="inkTool inkIcon" type="button" data-tool="laser" id="inkLaser" aria-label="Pointer — a glowing line that fades away by itself" title="Pointer — a glowing line that fades away by itself" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="inkLaserHue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".3" stop-color="#ffb000"/><stop offset=".52" stop-color="#3ccf3c"/><stop offset=".76" stop-color="#3d5cff"/><stop offset="1" stop-color="#c23dff"/></linearGradient></defs><circle cx="12" cy="12" r="4.2" fill="url(#inkLaserHue)" stroke="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg></button>
   </div>
   <div class="inkGroup inkSizes" aria-label="Pen size">
     <button class="inkTool" type="button" data-size="3" aria-label="Fine" aria-pressed="false"><span class="inkDot" style="width:5px;height:5px"></span></button>
@@ -6098,12 +6170,17 @@
     <button class="inkTool" type="button" id="inkUndo" aria-label="Undo">Undo</button>
     <button class="inkTool" type="button" id="inkClear" aria-label="Clear the drawing">Clear</button>
   </div>
+  <!-- v7.70 (Croix: "Can I pick a favorite pen and save it?"): ★ — "this is my pen": the pen in hand is saved and is
+       the one that comes out from now on; lit, it is the saved pen, and a tap forgets it. Beside Solve on the left,
+       under it in the bottom band, so the toolbar grows on neither side. -->
   <div class="inkGroup inkNibGroup">
     <button class="inkTool" type="button" id="inkSolve" aria-pressed="true" aria-label="Solve: an answer after any line that ends with an equals sign, blurred until you tap it" title="Solve — an answer after any line that ends with =, blurred until you tap it">Solve</button>
+    <button class="inkTool inkIcon" type="button" id="inkFav" aria-pressed="false" aria-label="Save this pen as mine. It is the pen that comes out" title="Save this pen as mine. It is the pen that comes out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17.1l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
   </div>
-  <!-- v7.69 (Croix: "collapse it out of my way while leaving my ink up"): Hide tools, under the side switch -->
+  <!-- v7.69 (Croix: "collapse it out of my way while leaving my ink up"): Hide tools.
+       v7.70 (Croix: "At some point it switched to the bottom of the screen."): the side switch (⇄) that stood beside it
+       is gone — a stray touch on it moved the whole pen; the side is in Settings → General → Drawing now -->
   <div class="inkGroup inkStow">
-    <button class="inkTool inkSideBtn" type="button" id="inkSide" aria-label="Move the pen tools to the other side" title="Move to the other side">&#8644;</button>
     <button class="inkTool inkFoldBtn" type="button" id="inkFold" aria-label="Hide the pen tools. The drawing stays and the pen keeps writing" title="Hide the tools. The drawing stays and the pen keeps writing.">Hide tools</button>
   </div>
   <button class="inkDone" type="button" id="inkDone" aria-label="Done — clear the drawing and go back to the slides">Done</button>
@@ -16448,7 +16525,7 @@ var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.69.1",
+  appVersion: "7.70.0",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -16899,10 +16976,32 @@ function sanitize(c){
           season: u.season === "off" ? "off" : "auto",          // v7.10: seasonal touches (October…)
           npPos: isObj(u.npPos) && typeof u.npPos.x === "number" && typeof u.npPos.y === "number" && isFinite(u.npPos.x) && isFinite(u.npPos.y)
             ? { x: Math.max(0, Math.min(1, u.npPos.x)), y: Math.max(0, Math.min(1, u.npPos.y)) } : null,   // v7.28: where the Now Playing pill sits
-          inkSide: u.inkSide === "right" ? "right" : "left",    // v7.28: the pen tools' side
+          /* v7.70 (Croix: "At some point it switched to the bottom of the screen."): the pen's side is a setting now
+             (Settings → General → Drawing), under a new name. The old ui.inkSide was set by the ⇄ on the toolbar —
+             one stray touch beside Hide tools — and is no longer read, so a board that was moved that way opens with
+             the pen on the left again, once, by itself. */
+          penSide: u.penSide === "right" ? "right" : "left",    // v7.70: the pen tools' side (was ui.inkSide, v7.28)
+          /* v7.70 (Croix: "I also got annoyed reopening to hide it every single slide I want to draw on."): Hide tools
+             is remembered — "hidden": the pen comes out with its tools put away */
+          penTools: u.penTools === "hidden" ? "hidden" : "up",
+          /* v7.70 (Croix: "Can I pick a favorite pen and save it?"): the pen that comes out — one of the toolbar's
+             swatches, a pen / marker / highlighter that can wear it, one of its sizes — or null (the pen keeps what it
+             had last) */
+          pen: (function(p){
+            var PENS = ["#17324D", "#111111", "#D7263D", "#F28C28", "#2E9E5B", "#2F6FE4", "#127A85", "#7E5FC5", "#E0479E", "#FFFFFF"],
+                HIS = ["#FFE45C", "#9BF28C", "#FF9BD6"];
+            if (!isObj(p) || typeof p.color !== "string" || [3, 6, 10, 18].indexOf(p.size) === -1) return null;
+            if (HIS.indexOf(p.color) !== -1) return p.mode === "hi" ? { color: p.color, mode: "hi", size: p.size } : null;
+            if (PENS.indexOf(p.color) !== -1 && (p.mode === "pen" || p.mode === "marker" || p.mode === "laser")) return { color: p.color, mode: p.mode, size: p.size };   // (v7.70: laser, the Pointer)
+            return null;
+          })(u.pen),
           inkSolve: bool(u.inkSolve, true),                     // v7.61: Nib works out what the pen writes over the slides
           scribble: bool(u.scribble, true),                     // v7.62: a scribble over the drawing rubs it out (the pen, the Sketch Pad)
           slidesOff: typeof u.slidesOff === "string" && /^\d{4}-\d{2}-\d{2}$/.test(u.slidesOff) ? u.slidesOff : "",   // v7.45: the day the slides were turned off
+          /* v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): the settle-in hands the room
+             to the slides only when this is on. Off unless he turns it on — a board saved before 7.70 has no such
+             key and comes up with it off. (slidesOff stays: one day off under a standing "on".) */
+          slidesBell: bool(u.slidesBell, false),
           pickN: [1, 2, 3, 4, 5, 6].indexOf(u.pickN) !== -1 ? u.pickN : 1 },   // v7.53: how many names the quick-draw picks
     activeScene: activeScene,
     scenes: scenes,
@@ -17034,6 +17133,10 @@ function dateKey(d){
 function slidesOffToday(){
   return !!(cfg && cfg.ui && cfg.ui.slidesOff && cfg.ui.slidesOff === dateKey(now()));
 }
+/* v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): does the settle-in hand the room to
+   the slides at this bell? Only with the standing switch on (cfg.ui.slidesBell — ⋮ → Slides after the bell, or
+   Settings → Bells), and not on a day it was turned off for (slidesOffToday, the v7.45 one-day exception). */
+function slidesAtBell(){ return !!(cfg && cfg.ui && cfg.ui.slidesBell) && !slidesOffToday(); }
 /* Older downloaded copies migrate up the chain: 1 (auto week-parity era)
    -> 2 (flat manual schedules) -> 3 (week groups). */
 function migrate(raw){
@@ -26682,11 +26785,11 @@ function makeEmbed(host, wcfg){
          URL, and a mismatch here would reload the deck on every Apply */
       /* v7.55 (audit): never while minimized — a deck (or a video in it) with autoplay played from
          the hidden frame after a reload; show() loads it when the card comes back */
-      if (!wcfg.min && frame.getAttribute("src") !== u) frame.src = u;
+      if (!wcfg.min && frame.getAttribute("src") !== u){ frame.src = u; seenFor = undefined; }   // (v7.70 review: a new deck — no class has seen it yet)
     } else {
       empty.hidden = false;
       frame.hidden = true;
-      frame.removeAttribute("src");
+      frame.removeAttribute("src"); seenFor = undefined;
       if (wcfg.perPeriod){
         var p = resolvedPeriod();
         emptyTitle.textContent = p ? "No deck for " + p + " yet." : "No class in session.";
@@ -26837,6 +26940,9 @@ function makeEmbed(host, wcfg){
       render();
       syncInput();
     }
+    /* v7.70 review: the class that is looking at this deck (seenFor, under onAway) — while it shows (on the board or
+       on the stage; not on Home, not minimized), in class time */
+    if (!wcfg.min && frame.getAttribute("src") && host.offsetParent !== null){ var k = inClass(); if (k) seenFor = k; }
   }, 5000);
   function onLessons(){ render(); syncInput(); }   // v7.63: Pacing wrote new calendars (v7.66: or a lesson was chosen)
   wireButton(pickBtn, openPicker);                 // v7.66
@@ -26860,7 +26966,7 @@ function makeEmbed(host, wcfg){
     var u = shownURL();                          // the deck actually SHOWING — never the stale single-mode url (v7.63: or today's lesson)
     if (!u || frame.hidden) return false;
     host.classList.add("embReloading");
-    frame.src = "about:blank";
+    frame.src = "about:blank"; seenFor = undefined;   // (v7.70 review: loaded fresh — from its first slide)
     clearTimeout(reloadTid);
     reloadTid = setTimeout(function(){
       frame.setAttribute("src", u);
@@ -26898,8 +27004,74 @@ function makeEmbed(host, wcfg){
   }
   /* Home hides the board; an embedded video must not keep talking
      under the landing page */
-  function onHome(){ frame.removeAttribute("src"); }
+  function onHome(){ frame.removeAttribute("src"); seenFor = undefined; }
   function onBoard(){ if (!wcfg.min) render(); }   // v7.18: a minimized deck stays unloaded
+  /* v7.70 (Croix: "Oh also if I minimize the slides, I don't want to have to start from the beginning again."):
+     minimized, the deck stays loaded (hidden) where it was, and comes back on that slide — in the same class. Brought
+     back for ANOTHER class (Ink.classNow: the class in the room, the arriving one in passing) it starts from the
+     beginning, as before. A YouTube player still unloads (a minimized video must go quiet); anything playing in a
+     deck of our own (same origin) is paused. Nothing is ever LOADED into a minimized card (render, v7.55); Home and a
+     scene switch still unload. */
+  var awayFor = null;
+  /* v7.70 review: WHOSE place is kept. Keyed to the class at the moment of hiding, a deck put away in passing — his
+     routine: collapse the slides between classes — was keyed to the class ARRIVING, and came back for them on the last
+     class's slide (and after the last bell, tomorrow's 1st got today's last slide). The place belongs to the class
+     that last SAW the deck: seenFor, kept by the 5 s tick while the deck shows in class time (and read again at the
+     moment it is put away). Undefined: no class has seen this load of the deck yet — loaded before school, in passing
+     or over lunch — and then it belongs to the class that is coming (klass), so prep done then is kept for them.
+     Every new document in the frame (render, reload, fresh, Home) starts it over. */
+  var seenFor;
+  function klass(){ try { return Ink.classNow(); } catch(e){ return null; } }
+  function inClass(){                            // the meeting in the room — only in class time, never Lunch
+    try {
+      var st = Bell.statusAt(now());
+      return st && st.type === "in" && !/^lunch$/i.test(st.label || "") ? Ink.classNow() : null;
+    } catch(e){ return null; }
+  }
+  /* v7.70 review: a minimized deck of his own goes quiet all the way down — its media are paused in every frame of the
+     same origin inside it (three deep at most), and a frame from another site inside it (a YouTube player in his own
+     HTML deck: we cannot reach into it, so we cannot pause it) is unloaded, its address parked on the element
+     (__dhSrc) to be put back when the deck comes back in the same class. A deck from another site (Google Slides) is
+     kept loaded as it is: nothing inside it can be reached from here, paused or unloaded. */
+  function quiet(doc, depth){
+    if (!doc || depth > 3) return;
+    try { Array.prototype.forEach.call(doc.querySelectorAll("video, audio"), function(m){ try { m.pause(); } catch(e){} }); } catch(e){}
+    try {
+      Array.prototype.forEach.call(doc.querySelectorAll("iframe, frame"), function(f){
+        var cd = null;
+        try { cd = f.contentDocument; } catch(e){}
+        if (cd){ quiet(cd, depth + 1); return; }
+        try { var src = f.getAttribute("src"); if (src){ f.__dhSrc = src; f.removeAttribute("src"); } } catch(e){}
+      });
+    } catch(e){}
+  }
+  function unquiet(doc, depth){                  // the parked frames get their addresses back
+    if (!doc || depth > 3) return;
+    try {
+      Array.prototype.forEach.call(doc.querySelectorAll("iframe, frame"), function(f){
+        try {
+          if (f.__dhSrc){ var src = f.__dhSrc; f.__dhSrc = null; f.setAttribute("src", src); return; }
+          var cd = null;
+          try { cd = f.contentDocument; } catch(e){}
+          if (cd) unquiet(cd, depth + 1);
+        } catch(e){}
+      });
+    } catch(e){}
+  }
+  function onAway(){
+    var k = inClass(); if (k && frame.getAttribute("src")) seenFor = k;
+    awayFor = seenFor !== undefined ? seenFor : klass();
+    var s = frame.getAttribute("src") || "";
+    if (/^https:\/\/www\.youtube-nocookie\.com\/embed\//i.test(s)){ frame.removeAttribute("src"); seenFor = undefined; return; }
+    var d = null;
+    try { d = frame.contentDocument; } catch(e){}   // (another site's deck: null — nothing can be done inside it)
+    quiet(d, 1);
+  }
+  function onBack(){
+    if (frame.getAttribute("src") && klass() !== awayFor){ frame.removeAttribute("src"); seenFor = undefined; }   // another class: from the top
+    else { var d = null; try { d = frame.contentDocument; } catch(e){} unquiet(d, 1); }   // the same class: its players back
+    render();                                    // (the same address is not navigated again: the slide he left stays)
+  }
   window.addEventListener("blur", onWinBlur);
   window.addEventListener("focus", onWinFocus);
   document.addEventListener("deckhand:home", onHome);
@@ -26914,7 +27086,8 @@ function makeEmbed(host, wcfg){
     startPause: function(){}, reset: function(){},
     canEnter: function(){ return false; },
     entryActive: function(){ return false; },
-    hide: onHome, show: function(){ render(); },  // v7.18: minimize / bring back (the period's deck)
+    hide: onAway, show: onBack,                  // v7.18: minimize / bring back (v7.70: where it was, in the same class)
+    fresh: function(){ frame.removeAttribute("src"); seenFor = undefined; },   // v7.70: the bell put the last class's deck away — it starts over
     reload: reload,                              // v7.28: ↻ on the card and the stage bar
     edit: function(){                            // v7.52: the stage's "Change the link" — the ✎ row, opened from outside
       rowOpen = true; paintRow();
@@ -28652,7 +28825,11 @@ var Canvas = (function(){
   function restore(en, plain){
     if (!en || !(en.cfg && en.cfg.min)) return;
     delete en.cfg.min;
-    if (plain){ syncShelf(en); bringToFront(en); select(en); return; }   // the settle-in's own hand-off: it stages the deck itself
+    if (plain){ en.bellPut = false; syncShelf(en); bringToFront(en); select(en); return; }   // the settle-in's own hand-off: it stages the deck itself
+    /* v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): slides the bell put away (the
+       hand-off off, the deck up when the count began) are ONE tap away — their chip or tab puts them straight
+       on the stage, the way they were taken off it, instead of chip → board → Stage. */
+    if (en.bellPut && (en.type === "embed" || en.type === "yt")){ en.bellPut = false; syncShelf(en); select(en); setFocus(en); return; }
     /* a "Stage only" deck has no place on the board: un-minimized it only turned back into its
        ▶ pill, a second tab that looked like nothing had happened. Its tab stages it. */
     if (en.cfg.stageOnly && (en.type === "embed" || en.type === "yt")){ syncShelf(en); select(en); setFocus(en); return; }
@@ -29029,6 +29206,12 @@ var Canvas = (function(){
     layoutRail();
     refreshShelf();                              // v7.41: the stage bar's tabs come and go with the stage
     try { document.dispatchEvent(new CustomEvent("deckhand:stage", { detail: { type: focusedEntry ? focusedEntry.type : null } })); } catch(e){}
+    /* v7.70 (Croix: "I had two different pens in the canvas page on, one on the side and one on the bottom. Fix that."):
+       a Sketch Pad taking the stage with the pen over the slides out — the pen is put away (cleared, with Undo), or its
+       ink would be stranded over the pad with its button and tools hidden. (Ink is made after Canvas: at boot it is
+       not there yet.) */
+    /* (v7.70 review: with no Undo — it would bring the ink back over the pad, out of reach of the pen) */
+    if (en && en.type === "draw"){ try { if (Ink.isArmed()) Ink.finish(true); } catch(e){} }
   }
   /* v6.22 (Croix, field: "Embed didn't work with my USB clicker so I
      couldn't use embed"): a clicker speaks arrow/page KEYS, and Google
@@ -29162,7 +29345,9 @@ var Canvas = (function(){
     var en = focusedEntry, emb = !!(en && en.type === "embed"), locked = !!cfg.ui.locked;
     $("editStageBtn").hidden = !emb || locked || !en.api.edit;
     $("removeStageBtn").hidden = !en || en.type === "clock" || locked;
-    var bb = $("bellStageBtn"); bb.hidden = !emb || locked;
+    /* v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): with the hand-off off no deck comes up
+       after the bell, so there is none to choose — After the bell is offered only while the switch is on */
+    var bb = $("bellStageBtn"); bb.hidden = !emb || locked || !cfg.ui.slidesBell;
     /* v7.66: Lesson — offered locked too (choosing the slides is teaching, not editing); its right-hand
        word is the lesson that is up, and the pace when the board is running a day off the plan */
     var lb = $("lessonStageBtn"), li = null;
@@ -29263,12 +29448,25 @@ var Canvas = (function(){
       /* v7.45: slides off today — the count ends on the board's face. The deck that was up when
          the bell rang goes to its tab (not onto the board); a deck that was only sitting on the
          board stays as it was. The toast says so and can bring them back (riders and all). */
-      if (emb && slidesOffToday()){
+      /* v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): the same stand-down whenever the
+         slides are not to come up at this bell — the standing switch off (the default now) or off for today. Only
+         the one-day exception says so in a toast: with the switch off he chose it, and nothing pops up. */
+      if (emb && !slidesAtBell()){
         var back = was && entries.indexOf(was) !== -1 && (was.type === "embed" || was.type === "yt") ? was : null;
         setFocus(null);
-        if (back && !back.cfg.stageOnly) minimize(back);
+        if (back && !back.cfg.stageOnly){
+          minimize(back);
+          /* v7.70 (Croix: "if I minimize the slides, I don't want to have to start from the beginning again"): a deck
+             kept where it was is right for a deck he put away himself — this one is the LAST class's, put away by
+             the bell. It starts from its first slide when it comes back, and one tap on its chip puts it on the
+             stage (restore: bellPut). */
+          back.bellPut = true;
+          try { if (back.api.fresh) back.api.fresh(); } catch(e){}
+        }
         var up = back && back.type === "embed" ? back : emb;
-        try { Undo.show("Slides are off for today", function(){ setSlidesOff(false); showSlides(up, riders); }, "Slides on"); } catch(e){}
+        if (cfg.ui.slidesBell){
+          try { Undo.show("Slides are off for today", function(){ setSlidesOff(false); showSlides(up, riders); }, "Slides on"); } catch(e){}
+        }
         return;
       }
       if (emb && emb.cfg && emb.cfg.min) restore(emb, true);   // v7.18: the next class's slides come back by themselves
@@ -29286,7 +29484,17 @@ var Canvas = (function(){
         if (d.kind === "wrapup" && d.atBell && !sOn){
           back = bellStage; bellStage = null;
           if (back && (entries.indexOf(back) === -1 || back === en)) back = null;
-          if (back && (back.type === "embed" || back.type === "yt") && slidesOffToday()) back = null;
+          /* v7.70: was slidesOffToday(). v7.70 review: and the deck goes the way the settle-in's own end puts it (the
+             "end" branch above) — to its chip, put away by the bell, from its first slide next time — instead of
+             staying on the board, loaded on the last class's slide */
+          if (back && (back.type === "embed" || back.type === "yt") && !slidesAtBell()){
+            if (!back.cfg.stageOnly){
+              if (!back.cfg.min) minimize(back);
+              back.bellPut = true;
+              try { if (back.api.fresh) back.api.fresh(); } catch(e){}
+            }
+            back = null;                         // the board's face
+          }
         }
         if (back){ if (back.cfg && back.cfg.min) restore(back, true); setFocus(back); }
         else setFocus(null);
@@ -29972,6 +30180,12 @@ var Canvas = (function(){
      magnifier), and the column stays above the bottom 64px, where the Slides player keeps its page
      controls. With the pen on the right, the menu handle follows the toolbar's row. */
   var RAIL = { step: 56, top: 12, bottom: 64, fixed: 7 };   // fixed: pen, magnifier, comment cards, picker, Timer, ⋯, handle
+  /* the column is centred as if every tab slot were full, so a tab more or less never moves the tools: the pen's slot
+     (v7.70: its own function — the pen's landing spot on the left, while its button is dragged, is the same place) */
+  function railTop(){
+    var full = (RAIL.fixed + railSlots()) * RAIL.step + 14, room = window.innerHeight - RAIL.top - RAIL.bottom;
+    return RAIL.top + Math.max(0, Math.round((room - full) / 2));
+  }
   function railSlots(){                          // how many card tabs fit in the column on this screen
     return Math.max(1, Math.min(5, Math.floor((window.innerHeight - RAIL.top - RAIL.bottom - 14) / RAIL.step) - RAIL.fixed));
   }
@@ -29987,9 +30201,7 @@ var Canvas = (function(){
       return;
     }
     bs.removeProperty("--rDockR");
-    /* the column is centred as if every tab slot were full, so a tab more or less never moves the tools */
-    var full = (RAIL.fixed + railSlots()) * RAIL.step + 14, room = window.innerHeight - RAIL.top - RAIL.bottom;
-    var y = RAIL.top + Math.max(0, Math.round((room - full) / 2));
+    var y = railTop();
     ["--rInk", "--rZoom", "--rCc", "--rPk", "--rBar"].forEach(function(k){ bs.setProperty(k, y + "px"); y += RAIL.step; });
     var barH = fb.hidden || getComputedStyle(fb).display === "none" ? RAIL.step - 12 : fb.offsetHeight;
     bs.setProperty("--rDock", (parseFloat(bs.getPropertyValue("--rBar")) + barH + 12 - 4) + "px");
@@ -30054,13 +30266,15 @@ var Canvas = (function(){
     $("addMenu").hidden = !open;
     $("addBtn").setAttribute("aria-expanded", open ? "true" : "false");
   }
-  /* v7.45: ⋮ → Slides after the bell (on / off for today) */
+  /* v7.45: ⋮ → Slides after the bell (on / off for today).
+     v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): it is the standing switch now —
+     off (the default), on, or on but off for today (the stage's "Keep off today") */
   function paintSlidesBtn(){
     var b = $("slidesBtn"); if (!b) return;
-    var off = slidesOffToday();
-    b.setAttribute("aria-pressed", off ? "false" : "true");
+    var standing = !!cfg.ui.slidesBell, on = slidesAtBell();
+    b.setAttribute("aria-pressed", on ? "true" : "false");
     b.innerHTML = 'Slides after the bell <span class="popSub"></span>';
-    b.querySelector(".popSub").textContent = off ? "off today" : "on";
+    b.querySelector(".popSub").textContent = !standing ? "off" : on ? "on" : "off today";
   }
   function setSlidesOff(off){
     cfg.ui.slidesOff = off ? dateKey(now()) : "";
@@ -30244,7 +30458,9 @@ var Canvas = (function(){
         minimize(en);
         /* v7.45: putting the slides away is the moment a plan changes — one tap there keeps the
            bell from bringing them back today (⋮ → Slides after the bell is the same switch) */
-        if (en && en.type === "embed" && !slidesOffToday() && cfg.bell && cfg.bell.settle && cfg.bell.settle.on){
+        /* v7.70: only while the slides come up at the bell (the standing switch on) — with it off there is nothing
+           to keep off, and nothing pops up */
+        if (en && en.type === "embed" && slidesAtBell() && cfg.bell && cfg.bell.settle && cfg.bell.settle.on){
           try { Undo.show("Slides put away", function(){
             setSlidesOff(true);
             Undo.show("Slides are off for today", function(){ setSlidesOff(false); });
@@ -30304,8 +30520,11 @@ var Canvas = (function(){
       wireButton($("addWarmupBtn"), function(){ hideAddMenu(); try { Warmup.open(); } catch(e){} });
       wireButton($("moreBtn"), toggleMoreMenu);
       wireButton($("slidesBtn"), function(){
-        var off = !slidesOffToday();
-        setSlidesOff(off);
+        /* v7.70: the standing switch — on turns it off; off, or off for today, turns it on (and clears the day) */
+        cfg.ui.slidesBell = !slidesAtBell();
+        cfg.ui.slidesOff = "";
+        paintSlidesBtn();
+        try { SaveState.flush(); } catch(e){}
         /* turned off with the slides up: they stay for now (the teacher may still want this one) —
            the next bell is the one that does not bring them */
       });
@@ -30429,6 +30648,13 @@ var Canvas = (function(){
     focused: function(){ return focusedEntry ? focusedEntry.el : null; },   // v7.63 (tests)
     refocusDeck: refocusDeck,          // alarm dismiss hands keys back
     deckStaged: function(){ return !!deckFrame(); },   // v7.42: the clicker's road
+    /* v7.70 (Croix: "I had two different pens in the canvas page on, one on the side and one on the bottom. Fix that."):
+       a Sketch Pad on the stage has its own pen — the pen over the slides asks before it comes out */
+    padStaged: function(){ return !!focusedEntry && focusedEntry.type === "draw"; },
+    paintSlidesBtn: paintSlidesBtn,              // v7.70: Settings → Bells repaints ⋮ → Slides after the bell
+    /* v7.70: where the pen's button sits on the left edge (its top, px) with a card on the stage; null on the board
+       (there the CSS centres it: calc(50% - 50px)) */
+    railTop: function(){ return focusedEntry && document.body.classList.contains("focusMode") ? railTop() : null; },
     holdKeys: function(ms){ keysHold = Math.max(keysHold, Date.now() + (ms || 0)); },
     keepKeys: keepKeys,
     keys: function(){ return { winFocused: winFocused, hold: Math.max(0, keysHold - Date.now()) }; },   // test hook
@@ -30497,6 +30723,7 @@ var Settings = (function(){
     skipWeeks: $("sSkipWeeks"),
     skipDays: $("sSkipDays"),                    // v7.64
     stOn: $("sStOn"), stSecs: $("sStSecs"), stMsg: $("sStMsg"), stCard: $("sStCard"),
+    stSlides: $("sStSlides"), penSide: $("sPenSide"), penHide: $("sPenHide"),   // v7.70
     pmOn: $("sPmOn"), pmSide: $("sPmSide"), pmNature: $("sPmNature"), pmVol: $("sPmVol"),
     wuOn: $("sWuOn"), wuMin: $("sWuMin"), wuMsg: $("sWuMsg"), wuPrompt: $("sWuPrompt"), wuSteps: $("sWuSteps"),   // v7.14
     stPledge: $("sStPledge"), stPledgeMin: $("sStPledgeMin"), stPer: $("sStPer"),
@@ -30648,6 +30875,8 @@ var Settings = (function(){
     f.volume.value = Math.round((cfg.sound.volume || 0) * 100);
     f.seconds.checked = !!cfg.clock.showSeconds;
     f.scribble.checked = cfg.ui.scribble !== false;   // v7.62
+    f.penSide.value = cfg.ui.penSide === "right" ? "right" : "left";   // v7.70: the pen's side (no longer on its toolbar)
+    f.penHide.checked = cfg.ui.penTools === "hidden";                    // v7.70: Hide tools, remembered
     f.motion.value = cfg.ui.motion || "auto";
     f.seaWeather.value = cfg.ui.seaWeather || "varies";
     f.season.value = cfg.ui.season === "off" ? "off" : "auto";
@@ -30670,6 +30899,7 @@ var Settings = (function(){
     f.stSecs.value = st.seconds;
     f.stMsg.value = st.msgDone || "";
     f.stCard.checked = !!st.doneCard;             // v7.31
+    f.stSlides.checked = !!cfg.ui.slidesBell;     // v7.70: the hand-off to the slides (the same switch as ⋮)
     var pm = cfg.bell.passing || DEFAULT_PASSING; // v7.31
     if (!f.pmSide.options.length){
       [["-1", "Shuffle the album"]].concat(Lofi.TRACKS.map(function(t, i){ return [String(i), t.name]; }))
@@ -30994,6 +31224,14 @@ var Settings = (function(){
     cfg.sound.volume = vol / 100;
     cfg.clock.showSeconds = f.seconds.checked;
     cfg.ui.scribble = !!f.scribble.checked;           // v7.62
+    /* v7.70: the pen's side and whether its tools stay hidden — moved at once (v7.70 review: unchecked here is the way
+       to have the toolbar stay up; Hide tools on the toolbar only ever turns it on) */
+    cfg.ui.penSide = f.penSide.value === "right" ? "right" : "left";
+    cfg.ui.penTools = f.penHide.checked ? "hidden" : "up";
+    try { Ink.side(); } catch(e){}
+    /* v7.70: the settle-in's hand-off to the slides; turning it on or off clears a day's exception, as ⋮ does */
+    if (!!f.stSlides.checked !== !!cfg.ui.slidesBell){ cfg.ui.slidesBell = !!f.stSlides.checked; cfg.ui.slidesOff = ""; }
+    try { Canvas.paintSlidesBtn(); } catch(e){}
     try { document.querySelectorAll("nib-pad.dwPad").forEach(function(el){ if (cfg.ui.scribble) el.removeAttribute("scribble"); else el.setAttribute("scribble", "false"); }); } catch(e){}
     cfg.ui.motion = ["auto","on","off"].indexOf(f.motion.value) !== -1
       ? f.motion.value : "auto";
@@ -31759,7 +31997,7 @@ var Ink = (function(){
   var color = "#17324D", penColor = "#17324D", size = 10, tool = "pen", fill = false;
   var HI = { "#FFE45C": 1, "#9BF28C": 1, "#FF9BD6": 1 };          // v7.57: the highlighter's own swatches
   var SHAPES = { line: 1, arrow: 1, ray: 1, rect: 1, ellipse: 1, tri: 1 };
-  var TOOLS = { pen: 1, marker: 1, hi: 1, erase: 1, lasso: 1 };
+  var TOOLS = { pen: 1, marker: 1, hi: 1, erase: 1, lasso: 1, laser: 1 };   // (v7.70: laser — the Pointer)
   var hist = [], HIST_MAX = 60;                 // v7.57: snapshots of the item list, newest last
   var sel = null;                               // v7.57: { idx: [item indexes], box: {x,y,w,h} }
   var lasso = null;                             // v7.57: the free-form loop being drawn
@@ -31783,6 +32021,14 @@ var Ink = (function(){
   /* v7.69 (Croix: "collapse it out of my way while leaving my ink up"): the toolbar folded to the pen's button.
      The pen is still armed, so the drawing stays and the next touch writes; only the tools are put away. */
   var folded = false;
+  /* v7.70 (Croix: "I also got annoyed reopening to hide it every single slide I want to draw on."): Hide tools is
+     remembered (cfg.ui.penTools "hidden"). The pen then comes out folded; its button brings the tools up for a pick —
+     a PEEK — and they fold again by themselves once he writes. `peekFrom` is where the pointer went down on the
+     canvas during a peek: the tools fold when it has travelled 12 px from there (the panel is an infrared
+     frame: a sleeve or a knuckle brushing the glass on the way to the toolbar is a touch, and must not snatch the
+     tools away — a stroke under way is writing; a dot, a tap that shows an answer or a stray touch is not). */
+  var peekFrom = null, PEEK_GO = 12;
+  function penHidden(){ return !!(cfg.ui && cfg.ui.penTools === "hidden"); }
   /* v7.69 (Croix: "At the end of the period, my board switched yet all the ink stayed."): a drawing belongs to the
      class it was made for. `inkFor` is that class, by the bell (during passing, the class arriving); when the bell
      brings another class in, the drawing goes and the pen is put away, with Undo — once the pen has rested, never
@@ -32352,7 +32598,7 @@ var Ink = (function(){
   function withProp(it, k, v){ var o = mapItem(it, function(p){ return p; }, 1); o[k] = v; return o; }
   function paintBar(){
     bar.querySelectorAll("[data-color]").forEach(function(b){
-      b.setAttribute("aria-pressed", (tool !== "erase" && b.dataset.color === color) ? "true" : "false");
+      b.setAttribute("aria-pressed", (tool !== "erase" && tool !== "laser" && b.dataset.color === color) ? "true" : "false");   // (v7.70: the Pointer has no color)
     });
     bar.querySelectorAll("[data-size]").forEach(function(b){
       b.setAttribute("aria-pressed", +b.dataset.size === size ? "true" : "false");
@@ -32365,7 +32611,9 @@ var Ink = (function(){
     if (sb){
       sb.style.setProperty("--inkNow", color);
       sb.classList.toggle("inkNoDot", tool === "erase" || tool === "lasso");
+      sb.classList.toggle("inkRainbow", tool === "laser");   // v7.70: the Pointer's dot is a rainbow
     }
+    paintFav();                                  // v7.70
   }
   /* v7.57: a tool by name. The highlighter has no button — its swatches are the tool; leaving it
      for a pen tool takes back the last pen color */
@@ -32386,30 +32634,216 @@ var Ink = (function(){
     if (HI[c]) tool = "hi";
     else {
       penColor = c;
-      if (tool === "hi" || tool === "erase" || tool === "lasso"){ dropSel(); tool = "pen"; }   // marker and shapes keep their tool
+      if (tool === "hi" || tool === "erase" || tool === "lasso" || tool === "laser"){ dropSel(); tool = "pen"; }   // marker and shapes keep their tool (v7.70: a color picked with the Pointer in hand is a pen)
     }
   }
-  function side(){ document.body.classList.toggle("inkLeft", !cfg.ui || cfg.ui.inkSide !== "right"); }   // v7.28
-  function arm(on){
+  /* v7.28; v7.70 (Croix: "At some point it switched to the bottom of the screen."): read from cfg.ui.penSide, set in
+     Settings → General → Drawing (the ⇄ on the toolbar, beside Hide tools, is gone — one stray touch moved the pen) */
+  function side(){ document.body.classList.toggle("inkLeft", !cfg.ui || cfg.ui.penSide !== "right"); }
+  /* v7.70 (Croix: "I had two different pens in the canvas page on, one on the side and one on the bottom. Fix that."):
+     a Sketch Pad on the stage has its own pen along its bottom; the pen over the slides stays in, and the pad's own
+     tools light up for a moment to say where the pen is */
+  var nudgeTid = null;
+  function nudgePad(){
+    var t = document.querySelector(".w-draw.wFull .dwTools"); if (!t) return;
+    t.classList.remove("dwNudge"); void t.offsetWidth; t.classList.add("dwNudge");
+    clearTimeout(nudgeTid); nudgeTid = setTimeout(function(){ t.classList.remove("dwNudge"); }, 1200);
+  }
+  /* ---- v7.70 the Pointer ----
+     Croix: "Also can I get a pointer button like I think Samsung notes has. I can write on the screen with the pointer and
+     it'll glow with like rainbow effect for a few seconds then fade away. It'll be good to draw attention to something on
+     the screen but not have it be there permanently."
+     A Pointer line is never ink: it is not in `items`, makes no Undo step, is not read by Nib, never scribbles anything
+     out, is not picked by the lasso and does not make the board this class's. It lives on its own layer (#inkGlow, in CSS
+     pixels — it is a glow). Every line stays lit while one is being drawn and for G.hold after the last one lifts, then
+     they all fade together over G.fade and are gone; a new line in the wait or the fade brings them all back. The look:
+     a rainbow that runs along the line (a turn of the wheel every 340 px) and drifts while it is lit, so it shimmers; a
+     saturated body (darker through the yellows and greens, so it reads on a white slide), a lighter core down its
+     middle, a soft halo of its own colors, and a bright spot at its head while the finger is down. Reduced motion: no
+     drift, and the lines go out at the end of the wait without the fade. */
+  var G = { hold: 3000, fade: 900, cap: 6000, turn: 340, drift: 90 };   // ms; ms; points kept; px per turn of the wheel; degrees a second
+  var gcv = $("inkGlow"), gctx = null, gbuf = document.createElement("canvas"), gbctx = null;
+  var hbuf = document.createElement("canvas"), hctx = null;   // the halo, a quarter size
+  try { hbuf.width = 64; hbuf.height = 64; hctx = hbuf.getContext("2d"); } catch(e){}
+  var trails = [], glowLive = null, glowLift = 0, glowRaf = 0, glowT0 = 0, glowBox = null;
+  function glowStill(){ try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch(e){ return false; } }
+  function glowFit(){
+    if (!gcv) return;
+    var w = window.innerWidth, h = window.innerHeight;
+    if (gcv.width !== w || gcv.height !== h){ gcv.width = w; gcv.height = h; }
+    if (gbuf.width !== w || gbuf.height !== h){ gbuf.width = w; gbuf.height = h; }
+    gctx = gcv.getContext("2d"); gbctx = gbuf.getContext("2d");
+  }
+  function glowPhase(t){
+    if (glowLive) return "live";
+    if (!trails.length) return "off";
+    var a = t - glowLift;
+    if (a < G.hold) return "hold";
+    if (a < G.hold + G.fade && !glowStill()) return "fade";
+    return "off";
+  }
+  function glowStart(p){
+    if (!gcv) return;
+    glowFit();
+    if (!trails.length) glowT0 = performance.now();
+    glowLive = { pts: [p], d: [0], w: Math.max(8, size * 1.15) };   // (never thinner than 8 px: it is there to be seen from the back row)
+    trails.push(glowLive);
+    glowLoop();
+  }
+  function glowAdd(p){
+    var t = glowLive, l = t.pts[t.pts.length - 1], dx = p.x - l.x, dy = p.y - l.y, dd = Math.sqrt(dx * dx + dy * dy);
+    if (dd < 2) return;
+    t.pts.push(p); t.d.push(t.d[t.d.length - 1] + dd);
+    var n = 0; trails.forEach(function(x){ n += x.pts.length; });
+    while (n > G.cap && trails.length > 1){ n -= trails[0].pts.length; trails.shift(); }   // the oldest line goes first
+    /* v7.70 review: one long line alone is bounded too — past the cap its oldest points (where it started) go, a chunk at a
+       time (a quarter of the cap, at most 200 points) so the trimming is not every move; its distances go with it, and
+       the colors of what is left do not change (they are measured from where the line began) */
+    if (t.pts.length > G.cap){
+      var cut = Math.min(t.pts.length - 2, t.pts.length - G.cap + Math.min(200, Math.floor(G.cap / 4)));
+      if (cut > 0){ t.pts.splice(0, cut); t.d.splice(0, cut); }
+    }
+  }
+  function glowEnd(){ glowLive = null; glowLift = performance.now(); }
+  function glowDrop(){
+    trails = []; glowLive = null;
+    if (glowRaf){ cancelAnimationFrame(glowRaf); glowRaf = 0; }
+    if (gctx) gctx.clearRect(0, 0, gcv.width, gcv.height);
+    if (gbctx) gbctx.clearRect(0, 0, gbuf.width, gbuf.height);
+    glowBox = null;
+  }
+  function glowLoop(){ if (!glowRaf) glowRaf = requestAnimationFrame(glowFrame); }
+  /* the body's color at a hue: full saturation, darker where the wheel is pale (yellow, green, cyan) so a white slide
+     never swallows it; the core is a light tint of the same hue */
+  function gauss(x, m, s){ var d = Math.min(Math.abs(x - m), 360 - Math.abs(x - m)) / s; return Math.exp(-d * d); }
+  function glowBody(h){ return "hsl(" + h.toFixed(1) + ",100%," + (52 - 16 * gauss(h, 62, 30) - 9 * gauss(h, 150, 40)).toFixed(1) + "%)"; }
+  function glowCore(h){ return "hsl(" + h.toFixed(1) + ",100%," + (80 - 6 * gauss(h, 62, 30)).toFixed(1) + "%)"; }
+  function glowFrame(now){
+    glowRaf = 0;
+    var ph = glowPhase(now);
+    if (ph === "off"){ glowDrop(); return; }
+    glowFit();
+    var still = glowStill(), shift = still ? 0 : ((now - glowT0) / 1000) * G.drift;
+    var alpha = ph === "fade" ? Math.max(0, 1 - (now - glowLift - G.hold) / G.fade) : 1;
+    var c = gbctx, W = gbuf.width, H = gbuf.height;
+    /* only the box the lines are in (and the box they were in last frame) is cleared and copied: a full-screen blur
+       every frame is slow on a panel without much of a graphics chip */
+    var mw = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    trails.forEach(function(t){ mw = Math.max(mw, t.w); t.pts.forEach(function(q){ if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }); });
+    var blur = Math.round(6 + mw * 0.9), pad = Math.ceil(mw * 1.5 + blur * 3 + 8);
+    var box = { x: Math.max(0, Math.floor(x0 - pad)), y: Math.max(0, Math.floor(y0 - pad)) };
+    box.w = Math.min(W, Math.ceil(x1 + pad)) - box.x; box.h = Math.min(H, Math.ceil(y1 + pad)) - box.y;
+    var old = glowBox || box;
+    var ux = Math.min(old.x, box.x), uy = Math.min(old.y, box.y);
+    var uw = Math.max(old.x + old.w, box.x + box.w) - ux, uh = Math.max(old.y + old.h, box.y + box.h) - uy;
+    glowBox = box;
+    if (box.w <= 0 || box.h <= 0){ glowLoop(); return; }
+    c.clearRect(ux, uy, uw, uh);
+    c.lineCap = "round"; c.lineJoin = "round";
+    var hue = function(t, i){ return ((t.d[i] / G.turn) * 360 + shift) % 360; };
+    /* the body, then the core, segment by segment in opaque color (round caps of one color do not bead) */
+    [[1, glowBody], [0.3, glowCore]].forEach(function(pass){
+      trails.forEach(function(t){
+        var P = t.pts;
+        c.lineWidth = Math.max(1.5, t.w * pass[0]);
+        if (P.length === 1){
+          c.fillStyle = pass[1](hue(t, 0)); c.beginPath(); c.arc(P[0].x, P[0].y, c.lineWidth / 2, 0, Math.PI * 2); c.fill();
+          return;
+        }
+        for (var i = 1; i < P.length; i++){
+          c.strokeStyle = pass[1](hue(t, i));
+          c.beginPath(); c.moveTo(P[i - 1].x, P[i - 1].y); c.lineTo(P[i].x, P[i].y); c.stroke();
+        }
+      });
+    });
+    if (glowLive){                               // the spot at the head of the line, while the finger is down
+      var t = glowLive, q = t.pts[t.pts.length - 1], hh = hue(t, t.pts.length - 1), r = t.w * 0.85 + 3;
+      c.fillStyle = glowBody(hh); c.beginPath(); c.arc(q.x, q.y, r, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(q.x, q.y, r * 0.42, 0, Math.PI * 2); c.fill();
+    }
+    /* onto the screen: the halo (a blurred copy, one filtered draw), then the line itself */
+    var g = gctx;
+    g.clearRect(ux, uy, uw, uh);
+    g.globalAlpha = alpha;
+    /* the halo is blurred at a quarter of the size and drawn back up — a sixteenth of the work, and a blur hides the
+       difference (at full size it cost a tenth of a second a frame on a panel drawing without a graphics chip) */
+    if (hctx && "filter" in hctx){
+      var qw = Math.max(1, Math.ceil(box.w / 4)), qh = Math.max(1, Math.ceil(box.h / 4));
+      if (hbuf.width < qw || hbuf.height < qh){ hbuf.width = Math.max(hbuf.width, qw); hbuf.height = Math.max(hbuf.height, qh); hctx = hbuf.getContext("2d"); }
+      hctx.clearRect(0, 0, qw + 2, qh + 2);
+      hctx.filter = "blur(" + Math.max(1, blur / 4).toFixed(1) + "px)";
+      hctx.drawImage(gbuf, box.x, box.y, box.w, box.h, 0, 0, qw, qh);
+      hctx.filter = "none";
+      g.globalAlpha = alpha * 0.9; g.imageSmoothingEnabled = true;
+      g.drawImage(hbuf, 0, 0, qw, qh, box.x, box.y, qw * 4, qh * 4);
+      g.globalAlpha = alpha;
+    }
+    g.drawImage(gbuf, box.x, box.y, box.w, box.h, box.x, box.y, box.w, box.h);
+    g.globalAlpha = 1;
+    glowLoop();
+  }
+  /* v7.70 (Croix: "Can I pick a favorite pen and save it?"): the saved pen (cfg.ui.pen, null if none) */
+  function savedPen(){ var p = cfg.ui && cfg.ui.pen; return p && typeof p === "object" && typeof p.color === "string" ? p : null; }
+  function takePen(p){
+    color = p.color; size = p.size;
+    if (p.mode === "hi") tool = "hi";
+    else { penColor = p.color; tool = p.mode; }   // (v7.70: "laser" — the pen comes out as the Pointer)
+  }
+  /* is the pen in hand the saved one? (★ lit) */
+  function isMine(){
+    var p = savedPen();
+    return !!p && (tool === "pen" || tool === "marker" || tool === "hi" || tool === "laser") && tool === p.mode &&
+      (tool === "laser" ? penColor : color) === p.color && size === p.size;   // (v7.70: the Pointer keeps the last pen color)
+  }
+  function paintFav(){
+    var b = $("inkFav"); if (!b) return;
+    var mine = isMine(), say = mine ? "This is your saved pen. Tap to forget it" : "Save this pen as mine. It is the pen that comes out";
+    b.setAttribute("aria-pressed", mine ? "true" : "false");
+    b.setAttribute("aria-label", say); b.title = say;
+  }
+  function favTap(){
+    var was = savedPen() ? JSON.parse(JSON.stringify(savedPen())) : null;
+    var back = function(){ cfg.ui.pen = was; paintBar(); try { SaveState.flush(); } catch(_){} };
+    if (isMine()){
+      cfg.ui.pen = null;
+      try { SaveState.flush(); } catch(_){}
+      try { Undo.show("No saved pen", back); } catch(_){}
+      return;
+    }
+    /* the eraser, the lasso or a shape in hand: the last pen color, as a pen */
+    cfg.ui.pen = (tool === "pen" || tool === "marker" || tool === "hi") ? { color: color, mode: tool, size: size }
+      : tool === "laser" ? { color: penColor, mode: "laser", size: size }   // v7.70: the Pointer can be the saved pen
+      : { color: penColor, mode: "pen", size: size };
+    try { SaveState.flush(); } catch(_){}
+    try { Undo.show("Saved as your pen: it comes out like this from now on", back); } catch(_){}
+  }
+  function arm(on, keepPen){
+    if (on){ try { if (Canvas.padStaged()){ nudgePad(); return; } } catch(e){} }   // v7.70: one pen on the Sketch Pad
+    /* v7.70: every time the pen comes out it is the saved pen, whatever was used last (not when the bell's Undo brings
+       back a pen he was in the middle of using: keepPen) */
+    if (on && !keepPen){ var sp = savedPen(); if (sp){ dropSel(); takePen(sp); } }
     armed = !!on;
     if (armed){ try { CcardPop.close(); PickPop.close(); } catch(e){} }   // v7.35: the pen and the cards don't share the corner (v7.41: nor the picker)
     document.body.classList.toggle("inking", armed);
     ["inkBtn", "inkBlob"].forEach(function(id){
       var b = $(id); if (b) b.setAttribute("aria-pressed", armed ? "true" : "false");
     });
-    fold(false);                                 // v7.69: the pen always comes out with its tools, and is put away whole
+    fold(armed && penHidden());                  // v7.69: put away whole; v7.70: out with its tools, or folded if he keeps them hidden
+    peekFrom = null;
     if (armed){ fit(); paintBar(); }
     else {
       if (cur || pid !== null){ endStroke(); }   // v7.55: a pointer still down is let go too
       dropSel();                                 // v7.57
+      glowDrop();                                // v7.70: the Pointer's lines go with the pen (Done, Escape, D, the clicker, Home)
     }
   }
   /* v7.69: the tools away (the pen stays armed, the drawing stays), or back. Folded, the pen's own button shows —
      on the board as well as on the stage — and a tap on it, or on Draw in the dock, opens the tools again. */
-  var BLOB_SAYS = null;
-  function fold(on){
+  var BLOB_SAYS = null, DRAG_SAYS = "Drag to move the pen to the bottom or the left side";
+  function fold(on, keepSel){
     penAt = performance.now();                   // (the tools put away or brought back is the pen in use)
     folded = !!on && armed;
+    if (folded) peekFrom = null;
     document.body.classList.toggle("inkFold", folded);
     bar.hidden = !armed || folded;
     var sb = $("inkBlob");
@@ -32417,14 +32851,111 @@ var Ink = (function(){
       if (BLOB_SAYS === null) BLOB_SAYS = sb.getAttribute("aria-label") || "";
       var say = folded ? "Show the pen tools" : BLOB_SAYS;
       sb.setAttribute("aria-label", say);
-      if (folded) sb.title = say; else sb.removeAttribute("title");
+      sb.title = (folded ? say + ". " : "") + DRAG_SAYS;   // v7.70: and it can be dragged
     }
     if (folded){
-      dropSel();                                 // a frame with no tools to act on it is let go
+      /* a frame with no tools to act on it is let go — v7.70: but not when the tools fold by themselves as he writes
+         (keepSel): the lasso's frame is what he is dragging */
+      if (!keepSel) dropSel();
       try { var a = document.activeElement; if (a && bar.contains(a)) a.blur(); } catch(e){}
     }
+    /* (v7.70 review: the button in Hide tools' place no longer turns into "Keep tools up" during a peek — in a peek he
+       reached for it to put the tools away, and it flipped the setting the other way, for good. It always says Hide
+       tools; turning the setting off is Settings → General → Drawing.) */
   }
   /* the pen's button and Draw: out with the tools; folded, the tools back; open, the one way out (finish) */
+  /* v7.70 (Croix: "can you make the pen icon movable so if I want to move it to the bottom, I just drag the icon to the
+     bottom"): the pen's button is dragged to one of its two homes — the bottom strip of the screen is the bottom
+     right, the left strip the left edge (in the corner where they meet, the one it is not in now); let go anywhere
+     else and nothing changes. A press that travels less than 24 px is a tap (press), as before — a finger on the
+     infrared panel wobbles, and a wobble must never be taken for a drag (the tap would be lost). The toolbar, the
+     other corner tools and the stage bar follow body.inkLeft as they always have. The way NowPlaying's pill drags. */
+  var blobDragged = false, blobTid = null, ZONE = 180, DRAG_GO = 24;
+  function spot(id){
+    var s = $(id);
+    if (!s){
+      s = document.createElement("div"); s.id = id; s.className = "inkSpot"; s.hidden = true; s.setAttribute("aria-hidden", "true");
+      s.innerHTML = '<svg class="wIcon"><use href="#i-pencil"/></svg>';
+      document.body.appendChild(s);
+    }
+    return s;
+  }
+  function dropZone(x, y){
+    var bottom = y >= window.innerHeight - ZONE, left = x <= ZONE, nowLeft = document.body.classList.contains("inkLeft");
+    if (bottom && left) return nowLeft ? "right" : "left";
+    return bottom ? "right" : left ? "left" : null;
+  }
+  function dockTo(where){
+    var was = cfg.ui.penSide === "right" ? "right" : "left";
+    if (where === was) return;
+    cfg.ui.penSide = where; side();
+    try { SaveState.flush(); } catch(_){}
+    try { Undo.show(where === "right" ? "Pen moved to the bottom" : "Pen moved to the left side", function(){
+      cfg.ui.penSide = was; side();
+      try { SaveState.flush(); } catch(_){}
+    }); } catch(_){}
+  }
+  function dragBlob(sb){
+    var d = null;
+    function clear(){
+      sb.classList.remove("inkBlobDrag");
+      ["left", "top", "right", "bottom"].forEach(function(k){ sb.style.removeProperty(k); });
+      ["inkSpotL", "inkSpotR"].forEach(function(id){ var s = $(id); if (s){ s.hidden = true; s.classList.remove("lit"); } });
+    }
+    sb.addEventListener("pointerdown", function(e){
+      d = null;
+      clear();                                   // v7.70 review: nothing of an earlier drag (a place, the rings) outlives it
+      try { if (Alarm.isOn() || Settings.isOpen()) return; } catch(_){}
+      var r = sb.getBoundingClientRect();
+      d = { id: e.pointerId, x: e.clientX, y: e.clientY, l: r.left, t: r.top, moving: false };
+      blobDragged = false;
+      try { sb.setPointerCapture(e.pointerId); } catch(_){}
+    });
+    sb.addEventListener("pointermove", function(e){
+      if (!d || e.pointerId !== d.id) return;
+      var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.moving && Math.abs(dx) + Math.abs(dy) < DRAG_GO) return;
+      if (!d.moving){
+        d.moving = true;
+        sb.classList.add("inkBlobDrag");
+        var L = spot("inkSpotL"), R = spot("inkSpotR"), top = null;
+        try { top = Canvas.railTop(); } catch(_){}
+        if (top === null) L.style.removeProperty("top"); else L.style.top = (top - 4) + "px";
+        L.hidden = false; R.hidden = false;
+      }
+      sb.style.left = (d.l + dx) + "px"; sb.style.top = (d.t + dy) + "px";
+      sb.style.right = "auto"; sb.style.bottom = "auto";
+      var z = dropZone(e.clientX, e.clientY);
+      $("inkSpotL").classList.toggle("lit", z === "left");
+      $("inkSpotR").classList.toggle("lit", z === "right");
+    });
+    function end(e){
+      if (!d || (e && e.pointerId !== d.id)) return;
+      var was = d; d = null;
+      if (!was.moving) return;
+      blobDragged = true;
+      clearTimeout(blobTid);                     // (one timer: an earlier drag's must not clear this drag's flag early)
+      blobTid = setTimeout(function(){ blobDragged = false; }, 400);   // a click that never comes must not eat the next tap
+      clear();
+      if (e.type === "pointerup"){
+        var z = dropZone(e.clientX, e.clientY), here = document.body.classList.contains("inkLeft") ? "left" : "right";
+        var mx = e.clientX - was.x, my = e.clientY - was.y;
+        /* v7.70 review: the button sits inside its own strip — a press that slid 24 px or more but was let go in that
+           strip (or nowhere in particular) close to where it went down is a sloppy tap, not a move: it is a tap (the
+           click that follows is eaten, so it is one tap). A real move to the other home docks there; a long drag let
+           go anywhere else changes nothing. */
+        if ((!z || z === here) && Math.sqrt(mx * mx + my * my) <= 60) press();
+        else if (z) dockTo(z);
+      }
+    }
+    sb.addEventListener("pointerup", end);
+    sb.addEventListener("pointercancel", end);
+    /* v7.70 review: a drag interrupted any other way (the capture taken away — a dialog, the alarm, the page losing the
+       pointer) is put back like a cancel: never a button left stranded mid-screen with the rings showing. After an
+       ordinary pointerup the drag is already over (d is null): nothing happens. */
+    sb.addEventListener("lostpointercapture", end);
+  }
+  /* v7.70: folded, the tools come up — with Hide tools kept, that is a peek (cfg.ui.penTools is not changed) */
   function press(){ penAt = performance.now(); if (!armed) arm(true); else if (folded) fold(false); else finish(); }
   /* v7.69: the bell brought another class in — their board is clean. Asked once a second; nothing happens over an
      empty board (it is simply the new class's), in the middle of a stroke, or until the pen has rested. */
@@ -32448,6 +32979,7 @@ var Ink = (function(){
     var had = items.slice(), hh = hist.slice(), wasArmed = armed, wasFolded = folded;
     items = []; hist = []; sel = null; cur = null; redraw();
     nibSync();                                   // the answers go with the drawing
+    glowDrop();                                  // v7.70: and the Pointer's lines
     inkFor = c;
     var staged = document.body.classList.contains("focusMode");
     if (wasArmed){
@@ -32462,7 +32994,7 @@ var Ink = (function(){
       hist = since.length ? hh.concat([had]) : hh;
       items = had.concat(since); sel = null; claim(); redraw();   // kept, it is this class's now
       nibSync();
-      if (wasArmed && !armed && !document.body.classList.contains("landing")){ arm(true); fold(wasFolded); }
+      if (wasArmed && !armed && !document.body.classList.contains("landing")){ arm(true, true); fold(wasFolded); }   // (v7.70: the pen he had, not the saved one)
       else if (!armed){ try { Canvas.refocusDeck(); } catch(e){} }
     }, null, T.undo);
   }
@@ -32472,7 +33004,10 @@ var Ink = (function(){
      clicker. The drawing is cleared (five seconds of Undo), the palette folds, a staged deck's
      dock folds back to its handle, and the slides get the keys back, so the next click of the
      clicker moves the slide. */
-  function finish(){
+  /* v7.70 review: noUndo (strictly true) — a Sketch Pad took the stage (Canvas.setFocus): the drawing is cleared with
+     no Undo, since an Undo would put the ink back over the pad, where the pen cannot come out to clear it. (A wired
+     button's handler gets the click event first: it is never taken for noUndo.) */
+  function finish(noUndo){
     if (!armed) return;
     if (cur || pid !== null) endStroke();
     var had = items.slice(), hh = hist.slice();
@@ -32481,6 +33016,7 @@ var Ink = (function(){
     arm(false);
     try { if (document.body.classList.contains("focusMode")) Canvas.dockMin(true); } catch(e){}
     try { Canvas.refocusDeck(); } catch(e){}
+    if (had.length && noUndo === true){ try { Undo.show("Drawing cleared", null); } catch(e){} return; }
     if (had.length) Undo.show("Drawing cleared", function(){
       if (cur || pid !== null) endStroke();
       var since = items;                         // v7.69: what was drawn since the clear stays, on top
@@ -32492,6 +33028,7 @@ var Ink = (function(){
   }
   /* v7.57: the pointer lifted — a stroke or a shape joins the list, a lasso picks, a drag lands */
   function endStroke(){
+    if (glowLive) glowEnd();                     // v7.70: a Pointer line lifted (it is not ink: nothing below applies)
     if (cur){
       var keep = true;
       if (cur.kind === "shape" && Math.abs(cur.a.x - cur.b.x) < 4 && Math.abs(cur.a.y - cur.b.y) < 4) keep = false;   // a tap is not a shape
@@ -32556,6 +33093,8 @@ var Ink = (function(){
     pid = e.pointerId;
     try { cv.setPointerCapture(pid); } catch(_){}
     var p = pt(e);
+    peekFrom = penHidden() && !folded ? p : null;   // v7.70: a peek folds once this pointer is writing (move)
+    if (tool === "laser"){ nibTap = null; glowStart(p); e.preventDefault(); return; }   // v7.70: the Pointer — a glowing line, not ink
     /* v7.61: down on an answer waiting out of focus — a tap there shows it (lifted within 10 px and 400 ms; the dot it
        made goes); anything longer is writing as usual */
     nibTap = null;
@@ -32593,6 +33132,13 @@ var Ink = (function(){
   function move(e){
     if (pid === null || e.pointerId !== pid) return;
     var p = pt(e);
+    /* v7.70: the tools were brought up for a pick and he is writing again — they fold, once the pointer has travelled
+       12 px (a stroke, a shape, a lasso loop, a drag of the lasso's frame), keeping the selection he may be dragging */
+    if (peekFrom && Math.abs(p.x - peekFrom.x) + Math.abs(p.y - peekFrom.y) >= PEEK_GO){
+      peekFrom = null;
+      if (armed && !folded && penHidden()) fold(true, true);
+    }
+    if (glowLive){ glowAdd(p); return; }         // v7.70: the Pointer
     if (drag){ moveDrag(p, e.shiftKey); return; }
     if (lasso){
       var l = lasso[lasso.length - 1];
@@ -32639,6 +33185,7 @@ var Ink = (function(){
      dead for the session. The pointer is checked first; its release always frees the pen. */
   function up(e){
     if (pid === null || e.pointerId !== pid) return;
+    if (glowLive){ nibTap = null; endStroke(); return; }   // v7.70: a Pointer line ends (endStroke lets the pointer go)
     var T = nibTap; nibTap = null;
     if (T && cur && e.type === "pointerup" && Date.now() - T.t <= 400){
       var q = pt(e), near = function(s){ return Math.abs(s.x - T.x) + Math.abs(s.y - T.y) <= 10; };
@@ -32653,6 +33200,7 @@ var Ink = (function(){
     liftT = 0;
   }
   function dropStroke(){                         // a clear mid-stroke: the stroke goes, the pen stays live
+    if (glowLive) glowEnd();                     // (v7.70: a Pointer line is not the drawing — Clear leaves it to fade)
     cur = null; lasso = null; drag = null; floating = null;
     if (pid !== null){ try { cv.releasePointerCapture(pid); } catch(_){} pid = null; }
   }
@@ -32673,6 +33221,7 @@ var Ink = (function(){
       }
       nibApply();
       window.addEventListener("resize", fit);
+      window.addEventListener("resize", function(){ if (trails.length) glowFit(); });   // v7.70
       cv.addEventListener("pointerdown", down);
       cv.addEventListener("pointermove", move);
       cv.addEventListener("pointerup", up);
@@ -32685,7 +33234,7 @@ var Ink = (function(){
         var b = e.target.closest("button"); if (!b) return;
         if (b.dataset.color){ pickColor(b.dataset.color); }
         else if (b.dataset.size){ size = +b.dataset.size; }
-        else if (b.dataset.tool){ setTool(b.dataset.tool === "erase" && tool === "erase" ? "pen" : b.dataset.tool); }   // the eraser still toggles
+        else if (b.dataset.tool){ setTool((b.dataset.tool === "erase" || b.dataset.tool === "laser") && tool === b.dataset.tool ? "pen" : b.dataset.tool); }   // the eraser still toggles (v7.70: the Pointer too)
         else if (b.id === "inkFill"){
           fill = !fill;
           var f = fill;                          // v7.57: a selection's closed shapes take it too
@@ -32693,25 +33242,44 @@ var Ink = (function(){
         }
         else if (b.id === "inkUndo"){ undo(); }
         else if (b.id === "inkSolve"){ cfg.ui.inkSolve = !nibOn; nibApply(); }   // v7.61
+        else if (b.id === "inkFav"){ favTap(); }                                   // v7.70: ★ this is my pen
         else if (b.id === "inkClear"){ clearAll(); }
         else if (b.id === "inkDone"){ finish(); return; }
         else if (b.id === "inkFold"){                         // v7.69: the tools away, the drawing and the pen stay
-          fold(true);
+          /* v7.70 (Croix: "I also got annoyed reopening to hide it every single slide I want to draw on."): Hide tools
+             keeps them hidden from now on — said in a toast whose Undo takes it back (a stray tap is one tap from
+             undone). v7.70 review: in a peek (already kept hidden) it only folds: the button in that spot always means
+             "put the tools away", and never flips the setting the other way. Off is Settings → General → Drawing. */
+          if (!penHidden()){
+            cfg.ui.penTools = "hidden";
+            fold(true);
+            try { SaveState.flush(); } catch(_){}
+            try { Undo.show("The pen's tools stay hidden from now on", function(){
+              cfg.ui.penTools = "up";
+              try { SaveState.flush(); } catch(_){}
+              if (armed) fold(false);
+            }); } catch(_){}
+          }
+          else fold(true);
           if (e.detail === 0){ try { $("inkBlob").focus(); } catch(_){} }   // by the keyboard: on to the button that brings them back
           return;
         }
-        else if (b.id === "inkSide"){ cfg.ui.inkSide = cfg.ui.inkSide === "right" ? "left" : "right"; side(); }   // v7.28
         paintBar();
       });
       wireButton($("inkBtn"), press);            // v7.69: folded, Draw and the pen's button bring the tools back
-      var sb = $("inkBlob"); if (sb) wireButton(sb, press);
+      var sb = $("inkBlob"); if (sb){ wireButton(sb, function(){ if (blobDragged){ blobDragged = false; return; } press(); }); dragBlob(sb); }   // v7.70: the end of a drag is not a tap
+      if (sb) sb.title = DRAG_SAYS;
+      /* v7.70: Done within reach while the tools are hidden (it shows only then, in the magnifier's empty slot) */
+      var db = $("inkDoneBlob"); if (db) wireButton(db, function(){ finish(); });   // (v7.70 review: never the click as noUndo)
       document.addEventListener("deckhand:home", function(){ arm(false); });
       claim();
       setInterval(classTick, T.tick);            // v7.69: the next class gets a clean board
     },
     toggle: function(){ if (armed) finish(); else arm(true); },
     finish: finish,                              // v7.15: clear, fold, hand the slides the keys
-    side: side,                                  // v7.28: re-read cfg.ui.inkSide
+    side: side,                                  // v7.28: re-read the side (v7.70: cfg.ui.penSide)
+    G: G,                                        // v7.70 test hooks: the Pointer's timing; what is lit and how
+    glow: function(){ var n = 0, even = true; trails.forEach(function(t){ n += t.pts.length; if (t.d.length !== t.pts.length) even = false; }); return { trails: trails.length, pts: n, phase: glowPhase(performance.now()), even: even }; },   // (v7.70 review: even — every line's distances in step with its points)
     arm: arm,
     isArmed: function(){ return armed; },
     fold: fold,                                  // v7.69: the tools away or back (the pen stays armed)

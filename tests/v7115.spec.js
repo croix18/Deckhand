@@ -865,16 +865,18 @@ test.describe("v7.18", () => {
     chips: [...document.querySelectorAll("#shelf .minChip")].map(c => c.textContent),
     min: !!window.Deckhand.config.scenes[0].widgets.find(w => w.type === "embed").min }));
 
-  test("v7.18: Minimize — one tap takes a staged deck off the stage and the board to a dock chip (the clock is back, the frame goes quiet); the chip brings it back; it survives a reload; the next bell's settle-in brings the slides back by itself", async ({ page, dh }) => {
+  test("v7.18: Minimize — one tap takes a staged deck off the stage and the board to a dock chip (the clock is back; v7.70: the deck stays loaded where it was); the chip brings it back; it survives a reload; the next bell's settle-in brings the slides back by itself", async ({ page, dh }) => {
     await dh.openAt("#t=2026-09-08T10:15:40");                  // 20 s before 2nd period
     await dh.launch();
+    await dh.slidesAfterBell(true);                // v7.70: the hand-off to the slides is off unless turned on — the last step here is about it
     await dh.addW("addEmbedBtn"); await page.keyboard.press("Escape");
     await loadDeck(page, dh);
     await page.evaluate(() => document.querySelector(".w-embed .wFocus").click());
     ok(await offered(page, "minStageBtn"), "Minimize not offered on the stage");
     await stageBtn(page, "minStageBtn");
     let s = await st(page);
-    ok(!s.staged && !s.shown && s.src === null && s.chips.join() === "Slides" && s.min, "the stage bar's Minimize: " + JSON.stringify(s));
+    /* v7.70 (Croix: "if I minimize the slides, I don't want to have to start from the beginning again"): the frame is not unloaded any more */
+    ok(!s.staged && !s.shown && s.src !== null && s.chips.join() === "Slides" && s.min, "the stage bar's Minimize: " + JSON.stringify(s));
     await expect(page.locator("#clockWidget")).toBeVisible();
     // the chip brings it back
     await page.click("#shelf .minChip");
@@ -1340,20 +1342,21 @@ test.describe("v7.28", () => {
     ok(!(await offered(page, "reloadStageBtn")), "Refresh offered off the slides");    // only for slides
   });
 
-  test("v7.28: the pen tools stand up along the left edge; ⇄ moves them (and the pen) to the right and back, remembered", async ({ page, dh }) => {
+  /* v7.70: the ⇄ on the toolbar is gone (a stray touch beside Hide tools moved the pen) — the side is Settings → General → Pen tools */
+  test("v7.28: the pen tools stand up along the left edge; Settings → Pen tools moves them (and the pen) to the right and back, remembered", async ({ page, dh }) => {
     await dh.openAt("#t=2026-09-29T10:30");
     await dh.launch();
     await page.click("#inkBtn");
     const geo = () => page.evaluate(() => { const r = document.getElementById("inkBar").getBoundingClientRect(); return { left: r.left, right: innerWidth - r.right, bottom: innerHeight - r.bottom, top: r.top, w: r.width, h: r.height }; });
     let g = await geo();
-    ok(g.left < 40 && g.h > g.w && g.top > 40, "not a tall bar on the left: " + JSON.stringify(g));
-    await page.click("#inkSide");
+    ok(g.left < 40 && g.h > g.w && g.top >= 12, "not a tall bar on the left: " + JSON.stringify(g));   // (v7.70: the Pointer's row made it taller — 27 px clear of the top at 1080)
+    await dh.penSide("right");
     g = await geo();
-    ok(g.right < 40 && g.bottom < 40 && g.w > g.h, "⇄ did not send it to the bottom-right: " + JSON.stringify(g));
-    ok((await page.evaluate(() => window.Deckhand.config.ui.inkSide)) === "right", "side not kept");
-    await page.click("#inkSide");
+    ok(g.right < 40 && g.bottom < 40 && g.w > g.h, "the setting did not send it to the bottom-right: " + JSON.stringify(g));
+    ok((await page.evaluate(() => window.Deckhand.config.ui.penSide)) === "right", "side not kept");
+    await dh.penSide("left");
     g = await geo();
-    ok(g.left < 40, "⇄ did not bring it back: " + JSON.stringify(g));
+    ok(g.left < 40, "the setting did not bring it back: " + JSON.stringify(g));
     await page.click("#inkDone");
   });
 });
@@ -2579,12 +2582,19 @@ test.describe("v7.42", () => {
     await stageBtn(page, "reloadStageBtn");
     await expect.poll(() => slide(page), { timeout: 6000 }).toBe(1);
     await turns(page, "Refresh");
-    // the deck put away and brought back (what the bell does with the next class's slides)
+    // the deck put away and brought back — v7.70: it comes back on the slide it was on (no navigation), and the keys go back to it
     await stageBtn(page, "minStageBtn");
     await page.locator("#shelf .minChip", { hasText: "Slides" }).click();
     await page.evaluate(() => document.querySelector(".w-embed .wFocus").click());
-    await expect.poll(() => slide(page), { timeout: 6000 }).toBe(1);
+    await expect.poll(() => slide(page), { timeout: 6000 }).toBe(2);
     await turns(page, "the deck minimized, brought back and staged");
+    // put away and loaded fresh (what the bell does with the last class's slides: api.fresh) — the frame navigates again
+    await stageBtn(page, "minStageBtn");
+    await page.evaluate(() => document.querySelector(".w-embed")._entry.api.fresh());
+    await page.locator("#shelf .minChip", { hasText: "Slides" }).click();
+    await page.evaluate(() => document.querySelector(".w-embed .wFocus").click());
+    await expect.poll(() => slide(page), { timeout: 6000 }).toBe(1);
+    await turns(page, "the deck put away, loaded fresh, brought back and staged");
     // a card up from its tab, and its button tapped: this left the clicker dead until the slide was tapped
     await page.locator("#stageShelf .stTab", { hasText: "Tally" }).click();
     await turns(page, "a card came up from its tab");
@@ -2925,7 +2935,10 @@ test.describe("v7.45", () => {
     await expect.poll(() => page.evaluate(() => !!document.activeElement && document.activeElement.classList.contains("embFrame"))).toBe(true);
   });
 
-  test("v7.45: ⋮ → Slides after the bell turns the hand-off off for today — the slides up now stay up; at the bell the count ends on the clock and the deck goes to its tab, a toast can bring them back; a reload keeps it; tomorrow it is on again", async ({ page, dh }) => {
+  /* v7.70 (Croix: "Can you turn off the pop up slides after bell by default."): ⋮ → Slides after the bell is the
+     STANDING switch now (cfg.ui.slidesBell, off by default); "off today" is the one-day exception under a standing
+     "on" (the stage's Keep off today). This test keeps the v7.45 coverage of the day's exception under "on". */
+  test("v7.45/v7.70: ⋮ → Slides after the bell is the standing switch; under it, off for today — at the bell the count ends on the clock and the deck goes to its tab, a toast can bring them back; a reload keeps it; tomorrow it is on again", async ({ page, dh }) => {
     test.setTimeout(90000);
     await dh.openAt("#t=2026-09-08T10:15:40");                  // 20 s before 2nd period
     await dh.launch();
@@ -2935,12 +2948,18 @@ test.describe("v7.45", () => {
     await expect(page.locator(".w-embed.wFull")).toHaveCount(1);
     await page.click("#dockTog");                                // on the stage: unfold the menu bar, then ⋮
     await page.click("#moreBtn");
-    ok((await label(page)) === "Slides after the bell on", "the switch: " + await label(page));
-    await page.click("#slidesBtn");
+    ok((await label(page)) === "Slides after the bell off", "the switch, by default: " + await label(page));
+    await page.click("#slidesBtn");                              // on (standing)
     await expect(page.locator("#moreMenu")).toBeHidden();       // a pick closes ⋮
-    ok((await page.evaluate(() => window.Deckhand.config.ui.slidesOff)) === "2026-09-08", "not kept as today's date");
+    ok((await page.evaluate(() => window.Deckhand.config.ui.slidesBell)) === true, "⋮ did not turn them on");
     await page.click("#moreBtn");
-    ok((await label(page)) === "Slides after the bell off today", "off: " + await label(page));
+    ok((await label(page)) === "Slides after the bell on", "on: " + await label(page));
+    await expect(page.locator("#slidesBtn")).toHaveAttribute("aria-pressed", "true");
+    await page.click("#moreBtn");
+    // off for today, under the standing "on" (what the stage's Keep off today sets)
+    await page.evaluate(() => { window.Deckhand.config.ui.slidesOff = "2026-09-08"; });
+    await page.click("#moreBtn");
+    ok((await label(page)) === "Slides after the bell off today", "off today: " + await label(page));
     await expect(page.locator("#slidesBtn")).toHaveAttribute("aria-pressed", "false");
     await page.click("#moreBtn");
     ok(await page.locator(".w-embed.wFull").count() === 1, "turning them off took the slides off the stage mid-lesson");
@@ -2959,10 +2978,9 @@ test.describe("v7.45", () => {
     await page.click("#undoToast button");
     await expect(page.locator(".w-embed.wFull")).toHaveCount(1);
     ok((await page.evaluate(() => window.Deckhand.config.ui.slidesOff)) === "", "Slides on did not turn them back on");
-    // off again; a reload keeps it; the next day it is on by itself
+    // off for today again; a reload keeps it; the next day it is on by itself (the standing switch is still on)
     await stageBtn(page, "unfocusBtn");
-    await page.click("#moreBtn"); await page.click("#slidesBtn");
-    await page.evaluate(() => window.Deckhand.flush());
+    await page.evaluate(() => { window.Deckhand.config.ui.slidesOff = "2026-09-08"; window.Deckhand.flush(); });
     await dh.reopen("#t=2026-09-08T10:40");
     await page.click("#moreBtn");
     ok((await label(page)).includes("off today"), "a reload turned them back on: " + await label(page));
@@ -2970,6 +2988,13 @@ test.describe("v7.45", () => {
     await dh.reopen("#t=2026-09-09T10:40");
     await page.click("#moreBtn");
     ok((await label(page)) === "Slides after the bell on", "still off the next day: " + await label(page));
+    // ⋮ again: the standing switch off — kept, and still off the day after
+    await page.click("#slidesBtn");
+    ok((await page.evaluate(() => window.Deckhand.config.ui.slidesBell)) === false, "⋮ did not turn them off");
+    await page.evaluate(() => window.Deckhand.flush());
+    await dh.reopen("#t=2026-09-10T10:40");
+    await page.click("#moreBtn");
+    ok((await label(page)) === "Slides after the bell off", "the standing off was not kept: " + await label(page));
     // sanitize keeps a date and nothing else
     const san = await page.evaluate(() => [window.Deckhand.sanitize({ ui: { slidesOff: "2026-09-08" } }).ui.slidesOff, window.Deckhand.sanitize({ ui: { slidesOff: "<b>x" } }).ui.slidesOff, window.Deckhand.sanitize({}).ui.slidesOff]);
     ok(JSON.stringify(san) === '["2026-09-08","",""]', "sanitize: " + JSON.stringify(san));
@@ -2978,6 +3003,7 @@ test.describe("v7.45", () => {
     test.setTimeout(90000);
     await dh.openAt("#t=2026-09-08T10:15:40");
     await dh.launch();
+    await dh.slidesAfterBell(true);                            // v7.70: the hand-off is off unless turned on
     await dh.addW("addEmbedBtn"); await page.keyboard.press("Escape");
     await loadDeck(page, dh);
     await page.evaluate(() => document.querySelector(".w-embed .wFocus").click());
@@ -3107,7 +3133,7 @@ test.describe("v7.50", () => {
   test("v7.50: the stage's buttons join the pen's column — nothing at the top; Timer, the card tabs and ⋯ (Refresh, Minimize, Exit) under the picker; a tap beside an open menu closes it and never reaches the slide; the pen keeps its spot whatever the tabs", async ({ page, dh }) => {
     await dh.openAt("#t=2026-09-29T10:30");
     await dh.launch();
-    await page.evaluate(() => { window.Deckhand.config.ui.inkSide = "left"; document.body.classList.add("inkLeft"); });
+    await page.evaluate(() => { window.Deckhand.config.ui.penSide = "left"; document.body.classList.add("inkLeft"); });
     const deck = path.join(dh.fixtureDir, "tmp_rail_deck.html");
     fs.writeFileSync(deck, '<!DOCTYPE html><title>Deck</title><body><h1>Slide</h1><script>window.clicks = 0; addEventListener("click", () => { window.clicks++; });</scr' + 'ipt>');
     await dh.addW("addEmbedBtn"); await page.keyboard.press("Escape");

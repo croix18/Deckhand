@@ -33,7 +33,7 @@ test.describe("v7.57 the pen", () => {
     ok((await page.locator("#inkBar .inkSwatch.inkHi").count()) === 3, "3 highlighters");
     ok((await page.locator("#inkBar [data-size]").count()) === 4, "4 sizes");
     ok((await page.locator('#inkBar [data-color="#FF7F6A"]').count()) === 0, "coral is the alarms', not a pen");
-    ok((await page.locator("#inkBar [data-tool]").count()) === 10, "pen, marker, eraser, lasso + six shapes");
+    ok((await page.locator("#inkBar [data-tool]").count()) === 11, "pen, marker, eraser, lasso, the Pointer (v7.70) + six shapes");
     ok((await pressed(page, '[data-color="#17324D"]')) === "true" && (await pressed(page, '[data-size="10"]')) === "true" && (await pressed(page, '[data-tool="pen"]')) === "true", "the defaults are not pressed");
     ok((await tool(page)) === "pen", "starts on the pen");
     await page.click('#inkBar [data-color="#9BF28C"]');
@@ -205,10 +205,10 @@ test.describe("v7.57 the pen", () => {
       ok(await page.evaluate(() => document.body.classList.contains("inkLeft")), "the pen starts on the left");
       ok(g.l >= 0 && g.t >= 0 && g.r <= g.W && g.b <= g.H && !g.scroll && g.doneB <= g.H, "the left column does not fit: " + JSON.stringify(g));
       ok(g.h > g.w, "not a column: " + JSON.stringify(g));
-      await page.click("#inkSide");
+      await dh.penSide("right");                                              // (v7.70: was the toolbar's ⇄)
       g = await fits();
       ok(g.l >= 0 && g.t >= 0 && g.r <= g.W && g.b <= g.H && !g.scroll && g.w > g.h, "the bottom-right band does not fit: " + JSON.stringify(g));
-      await page.click("#inkSide");
+      await dh.penSide("left");
       await page.click("#inkDone");
     });
   }

@@ -206,7 +206,12 @@ const test = base.test.extend({
       /** let a test EXPECT a console/page error matching re (it is dropped at teardown) */
       ignoreErrors: re => { ignore.push(re); },
       /** force an autosave now */
-      flush: async () => page.evaluate(() => window.Deckhand.flush())
+      flush: async () => page.evaluate(() => window.Deckhand.flush()),
+      /** v7.70: the settle-in's hand-off to the slides is off unless turned on (cfg.ui.slidesBell) — tests of the
+          hand-off turn it on right after the board is up */
+      slidesAfterBell: async (on) => page.evaluate(v => { window.Deckhand.config.ui.slidesBell = v; window.Deckhand.config.ui.slidesOff = ""; }, on !== false),
+      /** v7.70: the pen's side is a setting (cfg.ui.penSide; the toolbar's ⇄ is gone) */
+      penSide: async (side) => page.evaluate(s => { window.Deckhand.config.ui.penSide = s; window.Deckhand.ink.side(); }, side)
     };
     await use(dh);
     try { fs.rmSync(fixtureDir, { recursive: true, force: true }); } catch (e) {}

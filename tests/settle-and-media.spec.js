@@ -116,6 +116,7 @@ test.describe("settle-in routine", () => {
     // even configured, so the bell now has room — same sim moment, more air.
     await dh.openAt("#t=2026-09-08T10:15:50");
     await dh.launch();
+    await dh.slidesAfterBell(true);                // v7.70: the hand-off to the slides is off unless turned on — this test is about it
     await dh.addW("addEmbedBtn");                  // the deck the routine hands to
     await st.seconds(3);                           // quick routine for the test
     await st.doneMs(700);
@@ -148,6 +149,7 @@ test.describe("settle-in routine", () => {
     fs.writeFileSync(deck, "<!DOCTYPE html><title>ClickerDeck</title><body><h1>DECK</h1>");
     await dh.openAt("#t=2026-09-08T10:15:50");    // 10s before 2nd period (was :55 — see above)
     await dh.launch();
+    await dh.slidesAfterBell(true);                // v7.70: the hand-off to the slides is off unless turned on — this test is about it
     await dh.addW("addEmbedBtn");
     const target = "file://" + deck;
     await page.evaluate(u => {

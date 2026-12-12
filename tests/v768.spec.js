@@ -33,7 +33,7 @@ const boot = async (page, dh, baseURL, side) => {
   await dh.launch();
   await page.evaluate(side => {
     window.Deckhand.config.rosters = [{ period: "5th", names: ["Ava", "Ben", "Cal"] }];
-    window.Deckhand.config.ui.inkSide = side; window.Deckhand.ink.side();
+    window.Deckhand.config.ui.penSide = side; window.Deckhand.ink.side();
   }, side);
   await dh.addW("addEmbedBtn"); await page.keyboard.press("Escape");
   await page.evaluate(u => {
@@ -169,7 +169,7 @@ test.describe("v7.68 the pen makes room for the website's Teacher link", () => {
   test("@http the unstaged board with the pen on the right: the pen's toolbar opened from the dock is clear of the link", async ({ page, dh, baseURL }) => {
     await site(page, dh, baseURL, TAB);
     await dh.openAt("#t=2026-09-29T10:30"); await dh.launch();
-    await page.evaluate(() => { window.Deckhand.config.ui.inkSide = "right"; window.Deckhand.ink.side(); });
+    await page.evaluate(() => { window.Deckhand.config.ui.penSide = "right"; window.Deckhand.ink.side(); });
     await page.click("#inkBtn");
     await expect(page.locator("#inkBar")).toBeVisible();
     ok(!meets(await rect(page, "#inkBar"), await rect(page, "a.mrsx-home")), "the toolbar meets the link: " + JSON.stringify(await rect(page, "#inkBar")));

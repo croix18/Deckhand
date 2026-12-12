@@ -139,6 +139,7 @@ test.describe("embed", () => {
   test("v7.1: a stage-only deck hides on the board, gets a dock chip, and the settle-in hands off to it", async ({ page, dh }) => {
     await dh.openAt("#t=2026-09-24T10:15:50");       // 2nd starts at 10:16
     await dh.launch();
+    await dh.slidesAfterBell(true);                // v7.70: the hand-off to the slides is off unless turned on — this test is about it
     await dh.addW("addEmbedBtn");
     await page.fill(".w-embed .embBigIn", "https://docs.google.com/presentation/d/abc123/edit");
     await page.click(".w-embed .embLoad");
@@ -191,6 +192,7 @@ test.describe("the Pledge", () => {
     test.setTimeout(150000);                          // a real one-minute Pledge window
     await dh.openAt("#t=2026-09-24T09:19:38");        // 1st period starts 9:20 — the first bell (setup takes a while under load)
     await dh.launch();
+    await dh.slidesAfterBell(true);                // v7.70: the hand-off to the slides is off unless turned on — this test is about it
     await dh.addW("addEmbedBtn");
     await page.fill(".w-embed .embBigIn", "https://docs.google.com/presentation/d/abc123/edit");
     await page.click(".w-embed .embLoad");

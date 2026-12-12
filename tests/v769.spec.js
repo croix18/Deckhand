@@ -98,17 +98,18 @@ test.describe("v7.69 Hide tools", () => {
     await expect(page.locator("#undoToast")).toContainText("Drawing cleared");
     await page.click("#undoToast button");
     ok((await st(page)).n === 1, "Undo did not bring the drawing back");
-    /* the pen always comes out with its tools */
+    /* v7.70: Hide tools is remembered — the pen comes out folded now (it used to always come out with its tools) */
     await page.click("#inkBtn");
-    await page.click("#inkFold");
+    s = await st(page);
+    ok(s.armed && s.folded, "the pen did not come out folded: " + JSON.stringify(s));
     await page.keyboard.press("d");                                             // D leaves, folded or not
     s = await st(page);
     ok(s.n === 0 && !s.armed && !s.folded && !/inkFold/.test(s.cls), "D, folded: " + JSON.stringify(s));
     await page.click("#inkBtn");
     s = await st(page);
-    ok(s.armed && !s.folded, "the pen came out folded");
-    await expect(page.locator("#inkBar")).toBeVisible();
-    await page.click("#inkDone");
+    ok(s.armed && s.folded, "the pen came out with its tools");
+    await expect(page.locator("#inkBar")).toBeHidden();
+    await page.click("#inkDoneBlob");                                           // v7.70: Done, by the pen's button
     ok(!(await st(page)).armed, "Done");
   });
 
@@ -134,10 +135,10 @@ test.describe("v7.69 Hide tools", () => {
     await expect(page.locator("#undoToast")).toContainText("Drawing cleared");
     const back = await box(page, "#inkBlob");
     ok(back.shown && back.x === idle.x && back.y === idle.y, "the pen's button after: " + JSON.stringify(back));
-    /* Escape, folded */
+    /* Escape, folded (v7.70: Hide tools was kept — the pen comes out folded) */
     await page.click("#inkBlob");
     await stroke(page, 800, 400, 1000, 430);
-    await page.click("#inkFold");
+    ok((await st(page)).folded, "the pen came out with its tools after Hide tools");
     await page.keyboard.press("Escape");
     s = await st(page);
     ok(s.n === 0 && !s.armed, "Escape, folded: " + JSON.stringify(s));
@@ -154,10 +155,13 @@ test.describe("v7.69 Hide tools", () => {
     });
     let d = await dot();
     ok(d.shown && d.color === "rgb(215, 38, 61)", "the dot: " + JSON.stringify(d));
-    await page.click("#inkBlob");
+    await page.click("#inkBlob");                                               // (v7.70: Hide tools is kept — a peek)
     await page.click("#inkEraser");
-    await page.click("#inkFold");
+    await page.click("#inkFold");                                               // (v7.70 review: in a peek it still says Hide tools, and folds)
     ok(!(await dot()).shown, "the eraser wears a pen's color");
+    /* v7.70 review: Hide tools kept, the lasso's loop below would fold a peek by itself — the setting off (Settings →
+       General → Drawing), so the tools stay up for this frame and Hide tools is the one that lets it go */
+    await page.evaluate(() => { window.Deckhand.config.ui.penTools = "up"; });
     await page.click("#inkBlob");
     await page.click('#inkBar [data-tool="lasso"]');
     await page.mouse.move(650, 430); await page.mouse.down();
@@ -169,12 +173,13 @@ test.describe("v7.69 Hide tools", () => {
     ok((await st(page)).n === 1, "the drawing went with the frame");
   });
 
-  test("pen on the right: Hide tools sits under the side switch, the toolbar folds to the corner button and comes back", async ({ page, dh }) => {
+  /* v7.70 (Croix: "At some point it switched to the bottom of the screen."): the side switch is gone from the toolbar */
+  test("pen on the right: no side switch on the toolbar; Hide tools in its own group, Done last; the toolbar folds to the corner button and comes back", async ({ page, dh }) => {
     await penOut(page, dh);
-    await page.click("#inkSide");
-    ok((await page.evaluate(() => window.Deckhand.config.ui.inkSide)) === "right", "the side switch");
-    const side = await box(page, "#inkSide"), fold = await box(page, "#inkFold"), done = await box(page, "#inkDone");
-    ok(fold.shown && fold.y > side.y + side.h - 2 && Math.abs((fold.x + fold.w / 2) - (side.x + side.w / 2)) < 2, "Hide tools is not under the side switch: " + JSON.stringify([side, fold]));
+    await dh.penSide("right");
+    ok((await page.locator("#inkSide").count()) === 0, "the side switch is still on the toolbar");
+    const fold = await box(page, "#inkFold"), done = await box(page, "#inkDone");
+    ok(fold.shown && fold.h >= 44 && fold.w >= 44, "Hide tools: " + JSON.stringify(fold));
     ok(done.x > fold.x + fold.w, "Done is not last");
     await stroke(page, 700, 500, 900, 520);
     await page.click("#inkFold");
@@ -190,11 +195,11 @@ test.describe("v7.69 Hide tools", () => {
       await page.setViewportSize({ width: w, height: h });
       await penOut(page, dh);
       for (const sd of ["left", "right"]){
-        await page.evaluate(s => { window.Deckhand.config.ui.inkSide = s; window.Deckhand.ink.side(); }, sd);
+        await dh.penSide(sd);                                                  // (v7.70: cfg.ui.penSide)
         const m = await page.evaluate(() => {
           const e = document.getElementById("inkBar"), r = e.getBoundingClientRect(), f = document.getElementById("inkFold").getBoundingClientRect(), d = document.getElementById("inkDone").getBoundingClientRect();
           return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, sh: e.scrollHeight, ch: e.clientHeight, sw: e.scrollWidth, cw: e.clientWidth,
-                   foldIn: f.top >= r.top && f.bottom <= r.bottom && f.left >= r.left && f.right <= r.right && f.width >= 40 && f.height >= 40,
+                   foldIn: f.top >= r.top && f.bottom <= r.bottom && f.left >= r.left && f.right <= r.right && f.width >= 44 && f.height >= 44,
                    doneIn: d.top >= r.top && d.bottom <= r.bottom, vh: innerHeight, vw: innerWidth };
         });
         ok(m.sh <= m.ch && m.sw <= m.cw, sd + ": the toolbar scrolls: " + JSON.stringify(m));

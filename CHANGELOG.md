@@ -2,6 +2,82 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.70.0 — 2026-12-11
+
+Eight things from one evening of messages after a week on the panel.
+
+**Slides after the bell: off until you turn it on.** Croix: "Can you turn off the pop up slides after bell by default."
+When the settle-in's count ended, the board handed the stage to the Slides card, at every bell, unless it had been
+turned off for that one day. **Now** it is a switch that stays how it is left, and it starts off, on a board saved
+before this release too. The count ends on the clock and nothing is said. Slides that were up when the bell rang are
+put away to their chip, and one tap on the chip puts them straight back on the stage, from their first slide (they
+were the last class's). **To have the slides come up by themselves again:** ⋮ → **Slides after the bell**, or
+Settings → Bells → **When it ends, bring up the slides**. **The calls made:** with it on, everything is as it was,
+"Keep off today" and its message included (the ⋮ line then reads "off today"). The stage's ⋯ → After the bell (which
+deck the bell brings) is offered only while the switch is on. Two labels in Settings → Bells lost "then the slides"
+so they stay true with the switch off. When the wrap-up ends at the bell with the settle-in off, the deck is put
+away the same way.
+
+**The pen stays where it is put, and moves by a drag.** Croix: "the pen is kindve a mess. At some point it switched
+to the bottom of the screen." and "can you make the pen icon movable so if I want to move it to the bottom, I just
+drag the icon to the bottom." The only thing that ever moved the pen was ⇄ on its toolbar, and 7.69 had put ⇄ right
+beside Hide tools: one stray touch sent the pen and its whole row of tools to the bottom right, and it stayed there.
+**Now** ⇄ is gone. **How to move it:** drag the pen's round button. Two dashed rings show where it can land. Let go
+along the bottom of the screen and the pen lives in the bottom-right row; let go by the left edge and it is back on
+the left. Anywhere else, nothing changes. A message with Undo says where it went. Settings → General → Drawing →
+**Pen tools** is the same choice. **The calls made:** a board whose pen ⇄ had moved opens with the pen back on the
+left, once (the old setting is not read any more). A drag starts after 24 px of travel, so a finger that wobbles on a
+tap still opens the pen, and a press that slides further but is let go close to where it went down is a tap too.
+There are still two places, not anywhere: the pen's toolbar, the magnifier, comment cards, the picker and the stage
+bar all travel with it.
+
+**Hide tools stays hidden.** Croix: "I also got annoyed reopening to hide it every single slide I want to draw on."
+The pen always came out with its toolbar up. **Now** Hide tools is remembered: the pen comes out with the tools put
+away, on the next slide and the next day. The first tap says so ("The pen's tools stay hidden from now on") with
+Undo. **With the tools hidden:** the pen's lit button brings them up for a pick, and they fold away again by
+themselves once you are writing (after 12 px of a stroke, so a sleeve brushing the glass does not take them); Hide
+tools puts them away without writing. **Done** sits right by the pen's button, so leaving the pen is still one tap.
+**To have the toolbar stay up again:** Settings → General → Drawing → uncheck **Keep the pen tools hidden while I
+write**. **The calls made:** a lasso selection is kept when the tools fold by themselves. Escape, D and the clicker
+still put the pen away. While the slide is zoomed, Done moves clear of the zoom bar. (A first cut turned Hide tools
+into "Keep tools up" while the tools were up for a pick; the review caught that a tap there, meant to hide them,
+switched the hiding off.)
+
+**A saved pen.** Croix: "Can I pick a favorite pen and save it?" **How to use it:** pick the color, the pen, marker
+or highlighter, and the size; tap **★** on the toolbar (beside Solve). From then on that is the pen that comes out,
+every time, after a reload too. ★ is lit while the pen in hand is the saved one; tap the lit ★ to forget it, or tap ★
+with another pen in hand to save that one. Each tap has Undo. **The calls made:** with the eraser, the lasso or a
+shape in hand, ★ saves the last pen color as a pen. The Pointer can be the saved pen. When the bell's Undo brings a
+drawing back, the pen comes back as it was, not as the saved one.
+
+**The Pointer.** Croix: "Also can I get a pointer button like I think Samsung notes has. I can write on the screen
+with the pointer and it'll glow with like rainbow effect for a few seconds then fade away. It'll be good to draw
+attention to something on the screen but not have it be there permanently." **How to use it:** the last button in
+the pen's tools (under the eraser on the left). What it writes glows in a rainbow that runs along the line and
+drifts, with a bright spot under the finger. Everything written with it stays lit until three seconds after the last
+line is lifted, then fades out together. **The calls made:** a Pointer line is never part of the drawing: Undo,
+Clear, the lasso, the solver and scribble-out do not see it, and Done with only Pointer lines has nothing to clear.
+A second tap on the button goes back to the pen. Its line is never thinner than 8 px, whatever pen size is in hand,
+so it can be seen from the back row. With reduced motion on, the colors hold still and the lines go out without the
+fade.
+
+**One pen on the Sketch Pad.** Croix: "Also I had two different pens in the canvas page on, one on the side and one
+on the bottom. Fix that." A Sketch Pad on the stage has its own tools along the bottom, and the pen-over-the-slides
+button stood beside it: two pens, writing on two layers. **Now** the pen over the slides is not offered while a
+Sketch Pad is on the stage; the pad's own tools are the pen there. Draw or D asked for it anyway makes the pad's
+tools flash. If the pen is out when a Sketch Pad takes the stage, it is put away and its drawing cleared. A Sketch
+Pad as a card on the board is unchanged.
+
+**Slides come back on the slide they were on.** Croix: "Oh also if I minimize the slides, I don't want to have to
+start from the beginning again." A minimized Slides card used to unload, so it came back on its first slide.
+**Now** it stays loaded while it is put away and comes back where it was, in the same class. **The calls made:**
+the place belongs to the class that was looking at the slides. Put away between classes or after the last bell, they
+start from the beginning for the next class; opened before a class (before school, in passing, over lunch) and put
+away, they keep their place into that class. A YouTube link in a Slides card still goes quiet when minimized, and
+anything playing inside one of the site's own decks is paused. **One limit:** a video left playing inside a Google
+Slides deck keeps playing while the deck is minimized (the board cannot reach into another site's page), so pause
+it first. Home still unloads.
+
 ## 7.69.1 — 2026-12-10
 
 **A PhET link that works.** The Slides card says "YouTube, PhET, GeoGebra and Desmos links work too". PhET's

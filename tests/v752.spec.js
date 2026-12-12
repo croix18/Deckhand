@@ -27,6 +27,7 @@ test.describe("v7.52 the stage-only deck's way out", () => {
   test("Change the link: from the stage's ⋯ a shelved deck opens on the board with its ✎ row — link, library, Stage only and its own ✕ in reach; closing the row shelves it again", async ({ page, dh }) => {
     await dh.openAt("#t=2026-10-21T10:30");
     await dh.launch();
+    await dh.slidesAfterBell(true);                                     // v7.70: After the bell is offered only while the hand-off is on
     await addDeck(page, dh, "https://docs.google.com/presentation/d/old-unit/edit", true);
     await page.click("#shelf .pill");                                   // staged, as the bell would
     await expect(page.locator(".w-embed")).toHaveClass(/wFull/);
@@ -86,6 +87,7 @@ test.describe("v7.52 the stage-only deck's way out", () => {
   test("After the bell: with two decks the settle-in hands the room to the marked one (the first, until a mark is set); the mark moves, and survives sanitize; a mark on a removed card falls back to the first", async ({ page, dh }) => {
     await dh.openAt("#t=2026-09-08T10:15:40");                          // 20 s before 2nd period
     await dh.launch();
+    await dh.slidesAfterBell(true);                // v7.70: the hand-off to the slides is off unless turned on — this test is about it
     await addDeck(page, dh, "https://docs.google.com/presentation/d/old-unit/edit", true);
     await addDeck(page, dh, "https://docs.google.com/presentation/d/new-unit/edit", false);
     const names = (await embeds(page)).map(w => w.label);

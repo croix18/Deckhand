@@ -7,13 +7,17 @@ over the slides that does the same (on both, a scribble over writing rubs it out
 YouTube/slides embeds, lofi tape, a small sea, and seasonal touches (October first). Built for a Promethean IR-touch
 panel driven by a managed Chromebox, opened either from Google Drive over `file://`
 or from the hosted copy at **https://croix18.github.io/Deckhand/**.
-Over the slides the pen and the other corner tools sit on the left edge or, with ⇄, in a row in
-the bottom-right corner. On the teacher website's copy, the site's own Teacher button stays in that
-corner, and since 7.68 the right-hand row moves left to make room for it.
+Over the slides the pen and the other corner tools sit on the left edge or in a row in the
+bottom-right corner: drag the pen's round button to the bottom of the screen or back to the left edge
+(since 7.70; Settings → General → Drawing → Pen tools is the same choice). On the teacher website's
+copy, the site's own Teacher button stays in that corner, and since 7.68 the right-hand row moves left
+to make room for it. Since 7.70 the pen remembers Hide tools, comes out as the pen saved with ★, and
+has a Pointer whose rainbow line fades by itself; the slides come up after the bell only when
+⋮ → Slides after the bell is turned on; and a minimized Slides card comes back on the slide it was on.
 
 ## The one file that matters
 
-**`Deckhand.html`** — the current release (v7.69.1; the name is version-free since 7.0, `Deckhand_v6.html` forwards to it). Everything — HTML, CSS, JS — lives
+**`Deckhand.html`** — the current release (v7.70.0; the name is version-free since 7.0, `Deckhand_v6.html` forwards to it). Everything — HTML, CSS, JS — lives
 in this one file. No build step, no install, no accounts. That includes **Nib** (croix18/Nib, the handwriting-to-math
 engine of the Board), which reads the Sketch Pad and the pen: `python3 tools/vendor_nib.py` puts in the engine the
 Windmill kit carries (`../Windmill/nib/nib.js`), or the one at the path given.

@@ -386,7 +386,8 @@ test.describe("v7.63 today's lesson", () => {
     ok(await offered(page, "reloadStageBtn"), "Refresh not offered");
     await stageBtn(page, "minStageBtn");
     await expect(page.locator(".w-embed")).toHaveClass(/wMinned/);
-    ok((await page.evaluate(() => document.querySelector(".w-embed .embFrame").getAttribute("src"))) === null, "a minimized deck kept its frame");
+    /* v7.70 (Croix: "if I minimize the slides, I don't want to have to start from the beginning again"): minimized, today's lesson stays loaded like any deck */
+    ok((await page.evaluate(() => document.querySelector(".w-embed .embFrame").getAttribute("src"))) === baseURL + "a7/slides/6.07-08/", "a minimized deck lost its frame");
     await page.evaluate(() => window.Deckhand.canvas.restore(document.querySelector(".w-embed")));
     await expect.poll(() => embSrc(page)).toBe(baseURL + "a7/slides/6.07-08/");
     ok(await noAuto(page), "saved");
