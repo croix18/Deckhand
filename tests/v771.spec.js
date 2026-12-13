@@ -25,8 +25,10 @@ test.describe("v7.71: Resiliency times and days on other times", () => {
     }
     const mon = await at("2026-12-14T14:30");
     ok(mon.type === "in" && mon.label === "2nd" && mon.sched === "Black Week", "Dec 14: " + JSON.stringify(mon));
-    const jan = await at("2027-01-07T14:30");
-    ok(jan.type === "in" && jan.sched === "Teal Week", "Jan 7: " + JSON.stringify(jan));
+    // another week reads by its own week type (the status above reads the week picked when the board opened)
+    const jan = await page.evaluate(() => { const B = window.Deckhand.bell, d = new Date(2027, 0, 7), i = B.dayBlocksFor(d, B.autoIndexFor(d));
+      return i && { name: i.g.name, wed: i.usedWed, res: i.usedRes, n: i.blocks.length }; });
+    ok(jan && jan.name === "Teal Week" && !jan.wed && !jan.res && jan.n === 8, "Jan 7: " + JSON.stringify(jan));
   });
 
   test("the TODAY row: Resiliency times (today) on Dec 15, a pick for any other day, Regular undoes it", async ({ page, dh }) => {
