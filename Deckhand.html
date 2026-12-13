@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.70.0",
+  "appVersion": "7.71.0",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -61,6 +61,7 @@
     "anchorMonday": "2026-08-31",
     "skipWeeks": ["2026-11-23", "2026-12-21", "2026-12-28", "2027-03-22"],
     "skipDays": ["2027-01-04", "2027-01-05", "2027-01-18", "2027-02-15"],
+    "specialDays": { "2026-12-15": "resiliency", "2026-12-16": "wednesday", "2026-12-17": "wednesday", "2026-12-18": "wednesday" },
     "anchorWeekName": "Black Week",
     "defaultGroup": "Teal Week",
     "groups": [
@@ -85,6 +86,17 @@
           { "label": "4th", "start": "12:45", "end": "1:28" },
           { "label": "5th", "start": "1:31", "end": "2:14" },
           { "label": "6th", "start": "2:17", "end": "3:00" }
+        ],
+        "resiliency": [
+          { "label": "1st", "start": "9:20", "end": "10:03" },
+          { "label": "2nd", "start": "10:06", "end": "10:49" },
+          { "label": "HOWL Time", "start": "10:52", "end": "11:23" },
+          { "label": "3rd", "start": "11:26", "end": "12:09" },
+          { "label": "Lunch", "start": "12:12", "end": "12:42" },
+          { "label": "4th", "start": "12:45", "end": "1:28" },
+          { "label": "Resiliency", "start": "1:31", "end": "2:28" },
+          { "label": "5th", "start": "2:31", "end": "3:14" },
+          { "label": "6th", "start": "3:17", "end": "4:00" }
         ]
       },
       {
@@ -108,6 +120,17 @@
           { "label": "4th", "start": "12:45", "end": "1:28" },
           { "label": "2nd", "start": "1:31", "end": "2:14" },
           { "label": "1st", "start": "2:17", "end": "3:00" }
+        ],
+        "resiliency": [
+          { "label": "6th", "start": "9:20", "end": "10:03" },
+          { "label": "5th", "start": "10:06", "end": "10:49" },
+          { "label": "HOWL Time", "start": "10:52", "end": "11:23" },
+          { "label": "3rd", "start": "11:26", "end": "12:09" },
+          { "label": "Lunch", "start": "12:12", "end": "12:42" },
+          { "label": "4th", "start": "12:45", "end": "1:28" },
+          { "label": "Resiliency", "start": "1:31", "end": "2:28" },
+          { "label": "2nd", "start": "2:31", "end": "3:14" },
+          { "label": "1st", "start": "3:17", "end": "4:00" }
         ]
       }
     ]
@@ -4459,6 +4482,7 @@
   <div class="chips chipsSm" id="todayChips" role="group" aria-label="Today's bell times">
     <button type="button" class="chip" data-today="regular">Regular times</button>
     <button type="button" class="chip" data-today="wednesday">Wednesday times</button>
+    <button type="button" class="chip" data-today="resiliency">Resiliency times</button>
     <button type="button" class="chip" data-today="custom">Custom day&hellip;</button>
   </div>
   <button id="launchBtn" type="button">Open the Daily Board</button>
@@ -5736,8 +5760,12 @@
                   <label class="fLabel" for="sSkipDays">Days with no school</label>
                   <input class="setInput" type="text" id="sSkipDays" placeholder="2027-01-18, 2027-02-15" spellcheck="false">
                 </div>
+                <div class="fField">
+                  <label class="fLabel" for="sSpecialDays">Days on other times</label>
+                  <input class="setInput" type="text" id="sSpecialDays" placeholder="2026-12-15 resiliency, 2026-12-17 wednesday" spellcheck="false">
+                </div>
               </div>
-              <div class="fHint">Weeks alternate between the first two week types from the anchor Monday, counting <b>school weeks</b>: a week with no school days (Thanksgiving, winter break, spring break) doesn&rsquo;t flip the colour. A week with a single holiday still counts; list the holiday under <b>Days with no school</b> (no bells that day, and it isn&rsquo;t counted as a school day). Tapping a chip on the home screen still overrides for the day; Wednesdays switch times on their own.</div>
+              <div class="fHint">Weeks alternate between the first two week types from the anchor Monday, counting <b>school weeks</b>: a week with no school days (Thanksgiving, winter break, spring break) doesn&rsquo;t flip the colour. A week with a single holiday still counts; list the holiday under <b>Days with no school</b> (no bells that day, and it isn&rsquo;t counted as a school day). <b>Days on other times</b> runs a day on Wednesday, Resiliency or regular times by itself (early dismissal on the Wednesday schedule: <b>2026-12-17 wednesday</b>). Tapping a chip on the home screen still overrides for the day; Wednesdays switch times on their own.</div>
             </div>
             <div class="fGroup">
               <div class="fSection">Clock readout</div>
@@ -5889,7 +5917,7 @@
 
           <section class="setSec" id="secScheds" role="tabpanel" aria-labelledby="tabScheds" hidden>
             <h2 class="setH">Schedules</h2>
-            <div class="fHint">Up to four week types, each with regular times and, optionally, Wednesday times. Leave a week type with no regular blocks to remove it; leave Wednesday empty and Wednesdays use the regular times. Times run 6:00 AM to 5:59 PM.</div>
+            <div class="fHint">Up to four week types, each with regular times and, optionally, Wednesday times and Resiliency times. Leave a week type with no regular blocks to remove it; leave Wednesday empty and Wednesdays use the regular times. Resiliency times run on a day picked on the home screen or listed under Bells &rarr; Days on other times. Times run 6:00 AM to 5:59 PM.</div>
             <div id="groupEditors">
               <div class="wkCard" data-wk="0">
                 <div class="wkHead">
@@ -5900,10 +5928,12 @@
                 <div class="wkEd tplGrid">
                   <div class="fField"><div class="fLabel">Mon/Tue/Thu/Fri</div><div class="blkEd" data-ed="reg"></div><button class="btn btnSm wkAdd" type="button" data-ed="reg">+ Add block</button></div>
                   <div class="fField"><div class="fLabel">Wednesday (optional)</div><div class="blkEd" data-ed="wed"></div><button class="btn btnSm wkAdd" type="button" data-ed="wed">+ Add block</button></div>
+                  <div class="fField"><div class="fLabel">Resiliency (optional)</div><div class="blkEd" data-ed="res"></div><button class="btn btnSm wkAdd" type="button" data-ed="res">+ Add block</button></div>
                 </div>
                 <div class="wkText tplGrid" hidden>
                   <div class="fField"><label class="fLabel" for="taGrpReg1">Mon/Tue/Thu/Fri</label><textarea id="taGrpReg1" rows="9" spellcheck="false"></textarea></div>
                   <div class="fField"><label class="fLabel" for="taGrpWed1">Wednesday (optional)</label><textarea id="taGrpWed1" rows="9" spellcheck="false"></textarea></div>
+                  <div class="fField"><label class="fLabel" for="taGrpRes1">Resiliency (optional)</label><textarea id="taGrpRes1" rows="9" spellcheck="false"></textarea></div>
                   <div class="fHint wkTextHint">One block per line: <b>label start-end</b>, e.g. <b>3rd 11:46-12:39</b>.</div>
                 </div>
               </div>
@@ -5916,10 +5946,12 @@
                 <div class="wkEd tplGrid">
                   <div class="fField"><div class="fLabel">Mon/Tue/Thu/Fri</div><div class="blkEd" data-ed="reg"></div><button class="btn btnSm wkAdd" type="button" data-ed="reg">+ Add block</button></div>
                   <div class="fField"><div class="fLabel">Wednesday (optional)</div><div class="blkEd" data-ed="wed"></div><button class="btn btnSm wkAdd" type="button" data-ed="wed">+ Add block</button></div>
+                  <div class="fField"><div class="fLabel">Resiliency (optional)</div><div class="blkEd" data-ed="res"></div><button class="btn btnSm wkAdd" type="button" data-ed="res">+ Add block</button></div>
                 </div>
                 <div class="wkText tplGrid" hidden>
                   <div class="fField"><label class="fLabel" for="taGrpReg2">Mon/Tue/Thu/Fri</label><textarea id="taGrpReg2" rows="9" spellcheck="false"></textarea></div>
                   <div class="fField"><label class="fLabel" for="taGrpWed2">Wednesday (optional)</label><textarea id="taGrpWed2" rows="9" spellcheck="false"></textarea></div>
+                  <div class="fField"><label class="fLabel" for="taGrpRes2">Resiliency (optional)</label><textarea id="taGrpRes2" rows="9" spellcheck="false"></textarea></div>
                   <div class="fHint wkTextHint">One block per line: <b>label start-end</b>, e.g. <b>3rd 11:46-12:39</b>.</div>
                 </div>
               </div>
@@ -5932,10 +5964,12 @@
                 <div class="wkEd tplGrid">
                   <div class="fField"><div class="fLabel">Mon/Tue/Thu/Fri</div><div class="blkEd" data-ed="reg"></div><button class="btn btnSm wkAdd" type="button" data-ed="reg">+ Add block</button></div>
                   <div class="fField"><div class="fLabel">Wednesday (optional)</div><div class="blkEd" data-ed="wed"></div><button class="btn btnSm wkAdd" type="button" data-ed="wed">+ Add block</button></div>
+                  <div class="fField"><div class="fLabel">Resiliency (optional)</div><div class="blkEd" data-ed="res"></div><button class="btn btnSm wkAdd" type="button" data-ed="res">+ Add block</button></div>
                 </div>
                 <div class="wkText tplGrid" hidden>
                   <div class="fField"><label class="fLabel" for="taGrpReg3">Mon/Tue/Thu/Fri</label><textarea id="taGrpReg3" rows="9" spellcheck="false"></textarea></div>
                   <div class="fField"><label class="fLabel" for="taGrpWed3">Wednesday (optional)</label><textarea id="taGrpWed3" rows="9" spellcheck="false"></textarea></div>
+                  <div class="fField"><label class="fLabel" for="taGrpRes3">Resiliency (optional)</label><textarea id="taGrpRes3" rows="9" spellcheck="false"></textarea></div>
                   <div class="fHint wkTextHint">One block per line: <b>label start-end</b>, e.g. <b>3rd 11:46-12:39</b>.</div>
                 </div>
               </div>
@@ -5948,10 +5982,12 @@
                 <div class="wkEd tplGrid">
                   <div class="fField"><div class="fLabel">Mon/Tue/Thu/Fri</div><div class="blkEd" data-ed="reg"></div><button class="btn btnSm wkAdd" type="button" data-ed="reg">+ Add block</button></div>
                   <div class="fField"><div class="fLabel">Wednesday (optional)</div><div class="blkEd" data-ed="wed"></div><button class="btn btnSm wkAdd" type="button" data-ed="wed">+ Add block</button></div>
+                  <div class="fField"><div class="fLabel">Resiliency (optional)</div><div class="blkEd" data-ed="res"></div><button class="btn btnSm wkAdd" type="button" data-ed="res">+ Add block</button></div>
                 </div>
                 <div class="wkText tplGrid" hidden>
                   <div class="fField"><label class="fLabel" for="taGrpReg4">Mon/Tue/Thu/Fri</label><textarea id="taGrpReg4" rows="9" spellcheck="false"></textarea></div>
                   <div class="fField"><label class="fLabel" for="taGrpWed4">Wednesday (optional)</label><textarea id="taGrpWed4" rows="9" spellcheck="false"></textarea></div>
+                  <div class="fField"><label class="fLabel" for="taGrpRes4">Resiliency (optional)</label><textarea id="taGrpRes4" rows="9" spellcheck="false"></textarea></div>
                   <div class="fHint wkTextHint">One block per line: <b>label start-end</b>, e.g. <b>3rd 11:46-12:39</b>.</div>
                 </div>
               </div>
@@ -16525,7 +16561,7 @@ var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.70.0",
+  appVersion: "7.71.0",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -16543,6 +16579,7 @@ var DEFAULTS = {
     autoWeek: false, anchorMonday: "2026-08-31", anchorWeekName: "",
     skipWeeks: [],                               // v7.9: Mondays of weeks with no school (they don't count)
     skipDays: [],                                // v7.64: single days with no school (MLK Day, Presidents' Day): no bells, not a school day; the rotation is untouched
+    specialDays: {},                             // v7.71: dated days on other times — { "2026-12-15": "resiliency", "2026-12-17": "wednesday" }
     defaultGroup: "none", groups: []
   }
 };
@@ -16617,12 +16654,13 @@ function sanitize(c){
     if (!isObj(g)) return;
     var reg = cleanBlocks(g.regular);
     var wed = cleanBlocks(g.wednesday);
+    var res = cleanBlocks(g.resiliency);          // v7.71: the Resiliency day's times (optional)
     if (reg.length){
       var nm = str(g.name, "Week " + (i+1)).slice(0, 30) || ("Week " + (i+1));
       var base = nm, k = 2;
       while (seenGroupNames[nm]) nm = base + " (" + (k++) + ")";  // never duplicate
       seenGroupNames[nm] = true;
-      groups.push({ name: nm, regular: reg, wednesday: wed });
+      groups.push({ name: nm, regular: reg, wednesday: wed, resiliency: res });
     }
   });
   function numIn(v, lo, hi, d){
@@ -17106,11 +17144,24 @@ function sanitize(c){
         : (groups.length ? groups[0].name : ""),
       defaultGroup: defGroup,
       groups: groups,
+      /* v7.71 (Croix, Dec 13 2026: Resiliency training on Tuesday, early dismissal on the Wednesday schedule Wednesday to
+         Friday): dated days that run other times — date → "regular" | "wednesday" | "resiliency", ≤ 60. The TODAY row's
+         pick for the day still wins over it. */
+      specialDays: (function(){
+        var out = {}, n = 0, src = isObj(b.specialDays) ? b.specialDays : {};
+        Object.keys(src).sort().forEach(function(k){
+          if (n >= 60 || !/^\d{4}-\d{2}-\d{2}$/.test(k) || SPECIAL_MODES.indexOf(src[k]) === -1) return;
+          var d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+          if (isNaN(d.getTime()) || dateKey(d) !== k) return;
+          out[k] = src[k]; n++;
+        });
+        return out;
+      })(),
       /* v7.1 "today" override: run Wednesday times (or a custom set of
-         blocks) on ANY day. Dated, so it expires by itself. */
+         blocks) on ANY day. Dated, so it expires by itself. v7.71: or the Resiliency times. */
       today: (function(){
         var t = isObj(b.today) ? b.today : {};
-        var mode = ["regular","wednesday","custom"].indexOf(t.mode) !== -1 ? t.mode : "regular";
+        var mode = ["regular","wednesday","resiliency","custom"].indexOf(t.mode) !== -1 ? t.mode : "regular";
         return {
           date: /^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : "",
           mode: mode,
@@ -17121,6 +17172,8 @@ function sanitize(c){
     }
   };
 }
+/* v7.71: the times a dated special day can run (Settings → Bells → "Days on other times") */
+var SPECIAL_MODES = ["regular", "wednesday", "resiliency"];
 /* local calendar key for "today" overrides — never toISOString (UTC) */
 function dateKey(d){
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
@@ -17473,6 +17526,8 @@ function verNum(v){ var p = String(v || "0").split(".").map(function(x){ return 
     if (!isObj(mig) || !Object.keys(mig).length) throw new Error("unrecognized stored schemaVersion");
     var fileSkips = (!fileBroken && cfg && cfg.bell && cfg.bell.skipWeeks) ? cfg.bell.skipWeeks.slice() : [];
     var fileDays = (!fileBroken && cfg && cfg.bell && cfg.bell.skipDays) ? cfg.bell.skipDays.slice() : [];   // v7.64
+    var fileSpecial = (!fileBroken && cfg && cfg.bell && isObj(cfg.bell.specialDays)) ? cfg.bell.specialDays : {};   // v7.71
+    var fileGroups = (!fileBroken && cfg && cfg.bell && Array.isArray(cfg.bell.groups)) ? cfg.bell.groups : [];      // v7.71
     cfg = sanitize(mig);
     cfgSource = "device";
     /* v7.9: break weeks are calendar facts, not layout — a copy saved before
@@ -17483,6 +17538,28 @@ function verNum(v){ var p = String(v || "0").split(".").map(function(x){ return 
     /* v7.64: the same for single days off (MLK Day): a copy saved before the list existed takes the file's */
     if (!(isObj(mig.bell) && Array.isArray(mig.bell.skipDays)) && fileDays.length){
       cfg.bell.skipDays = fileDays;
+    }
+    /* v7.71: the days on other times (a Resiliency day, early dismissal) — a copy saved before the list existed takes
+       the file's; a copy saved by an OLDER release also takes the file's days still to come that it doesn't name (the
+       release that carries them is how they reach the panel, with nothing set by hand). A day the copy names keeps
+       the copy's times. */
+    var olderCopy = typeof st.fileVersion !== "string" || verNum(st.fileVersion) < verNum(DEFAULTS.appVersion);
+    if (!(isObj(mig.bell) && isObj(mig.bell.specialDays))){
+      cfg.bell.specialDays = Object.assign({}, fileSpecial);
+    } else if (olderCopy){
+      var todayK = dateKey(new Date());
+      Object.keys(fileSpecial).forEach(function(k){
+        if (k >= todayK && !hasOwn(cfg.bell.specialDays, k) && Object.keys(cfg.bell.specialDays).length < 60) cfg.bell.specialDays[k] = fileSpecial[k];
+      });
+    }
+    /* v7.71: a week type saved before Resiliency times existed takes the file's week type of the same name's */
+    var rawGroups = isObj(mig.bell) && Array.isArray(mig.bell.groups) ? mig.bell.groups : [];
+    if (!rawGroups.some(function(g){ return isObj(g) && Array.isArray(g.resiliency); })){
+      cfg.bell.groups.forEach(function(g){
+        if (g.resiliency && g.resiliency.length) return;
+        var fg = fileGroups.filter(function(x){ return x.name === g.name; })[0];
+        if (fg && fg.resiliency && fg.resiliency.length) g.resiliency = fg.resiliency.map(function(x){ return { label: x.label, start: x.start, end: x.end }; });
+      });
     }
     storedFileVersion = typeof st.fileVersion === "string" ? st.fileVersion : null;
     cfgFallback = false;                         // the device copy is good even if the file isn't
@@ -17700,6 +17777,23 @@ var Bell = (function(){
     var sd = cfg.bell.skipDays;
     return !!(sd && sd.length && sd.indexOf(dateKey(day)) !== -1);
   }
+  /* v7.71: the dated special day for this calendar day, if one is set ("regular" | "wednesday" | "resiliency") */
+  function specialFor(day){
+    var sp = cfg.bell.specialDays, k = dateKey(day);
+    return (sp && hasOwn(sp, k) && SPECIAL_MODES.indexOf(sp[k]) !== -1) ? sp[k] : null;
+  }
+  /* v7.71: which times a school day runs for a week type — the TODAY row's pick, else the day's special day, else
+     Wednesday's own (on a Wednesday, when the week type has Wednesday times), else regular. A mode the week type has
+     no times for falls back to the weekday's own. */
+  function modeFor(day, g){
+    var ov = overrideFor(day);
+    var m = ov && ov.mode !== "custom" ? ov.mode : (ov ? null : specialFor(day));
+    var hasWed = !!(g && g.wednesday && g.wednesday.length), hasRes = !!(g && g.resiliency && g.resiliency.length);
+    if (m === "resiliency" && hasRes) return "resiliency";
+    if (m === "wednesday" && hasWed) return "wednesday";
+    if (m === "regular") return "regular";
+    return hasWed && day.getDay() === 3 ? "wednesday" : "regular";
+  }
   function isSchoolDay(day){
     var wd = day.getDay();
     return wd !== 0 && wd !== 6 && !inSkipWeek(day) && !inSkipDay(day);
@@ -17721,14 +17815,14 @@ var Bell = (function(){
     if (inSkipDay(day)) return null;                         // v7.64: nor on a single day off
     var g = gi >= 0 && cfg.bell.groups[gi] ? cfg.bell.groups[gi] : null;
     if (!g) return null;
-    var hasWed = g.wednesday && g.wednesday.length > 0;
-    var usedWed = hasWed && (ov ? ov.mode === "wednesday" : wd === 3);
-    var blocks = parsedBlocks(usedWed ? g.wednesday : g.regular);
+    var mode = modeFor(day, g);                  // v7.71: a special day (Resiliency, early dismissal) or the TODAY row's pick
+    var usedWed = mode === "wednesday", usedRes = mode === "resiliency";
+    var blocks = parsedBlocks(usedRes ? g.resiliency : (usedWed ? g.wednesday : g.regular));
     if (!blocks.length) return null;
-    return { g: g, usedWed: usedWed, custom: false, blocks: blocks };
+    return { g: g, usedWed: usedWed, usedRes: usedRes, custom: false, blocks: blocks };
   }
   function schedTag(info){
-    return info.custom ? " (Custom)" : (info.usedWed ? " (Wed)" : "");
+    return info.custom ? " (Custom)" : (info.usedRes ? " (Resiliency)" : (info.usedWed ? " (Wed)" : ""));
   }
   function groupIndexForDay(day){
     if (cfg.bell.autoWeek){
@@ -18037,6 +18131,15 @@ var Bell = (function(){
       var t = cfg.bell.today;
       return (t && t.date === dateKey(now())) ? t.mode : "regular";
     },
+    /* v7.71: the times today actually runs for the week picked — "regular" | "wednesday" | "resiliency" | "custom" —
+       the TODAY row's pick, else today's special day, else the weekday's own */
+    dayMode: function(){
+      var d = now(), t = cfg.bell.today;
+      if (t && t.date === dateKey(d) && t.mode === "custom") return "custom";
+      return modeFor(d, active >= 0 ? cfg.bell.groups[active] : null);
+    },
+    /* v7.71: today's special day as Settings set it (or the release brought it), whatever the TODAY row says */
+    specialToday: function(){ return specialFor(now()); },
     dayBlocksFor: dayBlocksFor,
     isSchoolDay: isSchoolDay,                    // v7.64: weekday, not in a week or on a day with no school
     /* v7.13: school days after `from` up to and including `to` — weekends and the weeks
@@ -18164,6 +18267,7 @@ var DayEditor = (function(){
     if (g){
       add("Start from " + g.name, g.regular);
       if (g.wednesday && g.wednesday.length) add("Start from " + g.name + " (Wed)", g.wednesday);
+      if (g.resiliency && g.resiliency.length) add("Start from " + g.name + " (Resiliency)", g.resiliency);   // v7.71
     }
     if (cfg.bell.customLast && cfg.bell.customLast.length) add("Last custom day", cfg.bell.customLast);
   }
@@ -18233,20 +18337,29 @@ var Landing = (function(){
     });
     paintToday();
   }
-  /* v7.1: TODAY row — regular / Wednesday times / custom day */
+  /* v7.1: TODAY row — regular / Wednesday times / custom day. v7.71: and Resiliency times; the chip pressed is the
+     times the day really runs (a special day, or Wednesday's own), and "(today)" marks the day's own times */
   function paintToday(){
-    var mode = Bell.todayMode();
+    var mode = Bell.dayMode();
     var g = Bell.getActive() >= 0 ? cfg.bell.groups[Bell.getActive()] : null;
     var hasWed = !!(g && g.wednesday && g.wednesday.length);
-    var isWed = now().getDay() === 3;
+    var hasRes = !!(g && g.resiliency && g.resiliency.length);
+    var sp = Bell.specialToday();
+    var own = sp === "resiliency" && hasRes ? "resiliency"
+      : (sp === "wednesday" && hasWed ? "wednesday"
+      : (sp === "regular" ? "regular" : (now().getDay() === 3 && hasWed ? "wednesday" : "regular")));
     $("todayChips").querySelectorAll(".chip").forEach(function(c){
       var m = c.dataset.today;
       c.setAttribute("aria-pressed", m === mode ? "true" : "false");
       if (m === "wednesday"){
         c.hidden = !hasWed;
-        c.textContent = isWed ? "Wednesday times (today)" : "Wednesday times";
+        c.textContent = own === "wednesday" ? "Wednesday times (today)" : "Wednesday times";
       }
-      if (m === "regular") c.textContent = isWed && hasWed ? "Regular times instead" : "Regular times";
+      if (m === "resiliency"){
+        c.hidden = !hasRes;
+        c.textContent = own === "resiliency" ? "Resiliency times (today)" : "Resiliency times";
+      }
+      if (m === "regular") c.textContent = own !== "regular" ? "Regular times instead" : "Regular times";
     });
     var t = cfg.bell.today;
     var n = t && t.date === dateKey(now()) && t.mode === "custom" ? t.blocks.length : 0;
@@ -30730,7 +30843,9 @@ var Settings = (function(){
     nudge: $("sNudge"), presets: $("sPresets"), timerMusic: $("sTimerMusic"), errors: $("setErrors"),
     grpNames: [$("sGrpName1"), $("sGrpName2"), $("sGrpName3"), $("sGrpName4")],
     grpReg: [$("taGrpReg1"), $("taGrpReg2"), $("taGrpReg3"), $("taGrpReg4")],
-    grpWed: [$("taGrpWed1"), $("taGrpWed2"), $("taGrpWed3"), $("taGrpWed4")]
+    grpWed: [$("taGrpWed1"), $("taGrpWed2"), $("taGrpWed3"), $("taGrpWed4")],
+    grpRes: [$("taGrpRes1"), $("taGrpRes2"), $("taGrpRes3"), $("taGrpRes4")],   // v7.71
+    specialDays: $("sSpecialDays")               // v7.71
   };
 
   /* v7.7: one small box per bell period — blank means the default */
@@ -30790,7 +30905,8 @@ var Settings = (function(){
       wk.push({
         card: card, text: false,
         reg: BlockEditor(card.querySelector('.blkEd[data-ed="reg"]')),
-        wed: BlockEditor(card.querySelector('.blkEd[data-ed="wed"]'))
+        wed: BlockEditor(card.querySelector('.blkEd[data-ed="wed"]')),
+        res: BlockEditor(card.querySelector('.blkEd[data-ed="res"]'))   // v7.71
       });
     }
     return wk;
@@ -30804,15 +30920,17 @@ var Settings = (function(){
     on = !!on;
     if (on === c.text) return true;
     if (on){
-      var rr = c.reg.read(), rw = c.wed.read();
+      var rr = c.reg.read(), rw = c.wed.read(), rs = c.res.read();
       if (!rr.errors.length) f.grpReg[i].value = blocksToText(rr.blocks);
       if (!rw.errors.length) f.grpWed[i].value = blocksToText(rw.blocks);
+      if (!rs.errors.length) f.grpRes[i].value = blocksToText(rs.blocks);
     } else {
       var errs = [];
       var regB = parseTemplateText(f.grpReg[i].value, "Mon/Tue/Thu/Fri", errs);
       var wedB = parseTemplateText(f.grpWed[i].value, "Wednesday", errs);
+      var resB = parseTemplateText(f.grpRes[i].value, "Resiliency", errs);
       if (errs.length){ setMsg(errs.join("\n"), false); return false; }
-      c.reg.fill(regB); c.wed.fill(wedB);
+      c.reg.fill(regB); c.wed.fill(wedB); c.res.fill(resB);
     }
     c.text = on;
     c.card.querySelector(".wkEd").hidden = on;
@@ -30921,6 +31039,7 @@ var Settings = (function(){
     f.anchor.value = cfg.bell.anchorMonday || "";
     f.skipWeeks.value = (cfg.bell.skipWeeks || []).join(", ");
     f.skipDays.value = (cfg.bell.skipDays || []).join(", ");   // v7.64
+    f.specialDays.value = Object.keys(cfg.bell.specialDays || {}).sort().map(function(k){ return k + " " + cfg.bell.specialDays[k]; }).join(", ");   // v7.71
     f.nudge.value = cfg.bell.nudgeSeconds || 0;
     f.presets.value = (cfg.timer.presetsMinutes || []).map(function(m){ return Number.isInteger(m) ? String(m) : fmtPresetChip(m); }).join(", ");
     rebuildDefaultOptions();
@@ -30931,8 +31050,10 @@ var Settings = (function(){
       f.grpNames[i].value = g ? g.name : "";
       f.grpReg[i].value = g ? blocksToText(g.regular) : "";
       f.grpWed[i].value = g ? blocksToText(g.wednesday) : "";
+      f.grpRes[i].value = g ? blocksToText(g.resiliency) : "";   // v7.71
       cards[i].reg.fill(g ? g.regular : []);
       cards[i].wed.fill(g ? g.wednesday : []);
+      cards[i].res.fill(g ? g.resiliency : []);
     }
     renderRosters();
     setMsg("", false);
@@ -31140,34 +31261,56 @@ var Settings = (function(){
     });
     if (skipDays.length > 40) errors.push("Days with no school: at most 40");
     skipDays.sort();
+    /* v7.71: days on other times — "2026-12-15 resiliency, 2026-12-17 wednesday" (a word's first letters will do) */
+    var specialDays = {}, spN = 0;
+    f.specialDays.value.split(/[,;\n]+/).forEach(function(part){
+      var tok = part.trim();
+      if (!tok) return;
+      var mm = /^(\d{4})-(\d{1,2})-(\d{1,2})\s+([A-Za-z]+)$/.exec(tok);
+      var dd = mm ? new Date(+mm[1], +mm[2] - 1, +mm[3]) : null;
+      if (!dd || isNaN(dd.getTime()) || dd.getFullYear() !== +mm[1] || dd.getMonth() !== +mm[2] - 1 || dd.getDate() !== +mm[3]){
+        errors.push('Days on other times: "' + tok + '" is not a date and a schedule (use 2026-12-15 resiliency)'); return; }
+      var w = mm[4].toLowerCase();
+      var mode = SPECIAL_MODES.filter(function(x){ return w.length >= 3 && x.indexOf(w) === 0; })[0];
+      if (!mode){ errors.push('Days on other times: "' + mm[4] + '" is not regular, wednesday or resiliency'); return; }
+      var k = dateKey(dd);
+      if (!hasOwn(specialDays, k)) spN++;
+      specialDays[k] = mode;
+    });
+    if (spN > 60) errors.push("Days on other times: at most 60");
 
     var newGroups = [];
     var seenNames = Object.create(null);   // no inherited keys ("constructor"...)
     var cards = wkCards();
     for (var i = 0; i < 4; i++){
       var nm = f.grpNames[i].value.trim() || ("Week " + (i+1));
-      var regBlocks, wedBlocks, regEmpty, wedEmpty;
+      var regBlocks, wedBlocks, resBlocks, regEmpty, wedEmpty, resEmpty;
       if (cards[i].text){                                  // the text boxes rule this card
         var regText = f.grpReg[i].value;
         regEmpty = !regText.trim();
         wedEmpty = !f.grpWed[i].value.trim();
+        resEmpty = !f.grpRes[i].value.trim();              // v7.71
         regBlocks = regEmpty ? [] : parseTemplateText(regText, nm + " (regular)", errors);
         wedBlocks = wedEmpty ? [] : parseTemplateText(f.grpWed[i].value, nm + " (Wednesday)", errors);
+        resBlocks = resEmpty ? [] : parseTemplateText(f.grpRes[i].value, nm + " (Resiliency)", errors);
       } else {                                             // the block editors do
-        var rr = cards[i].reg.read(), rw = cards[i].wed.read();
+        var rr = cards[i].reg.read(), rw = cards[i].wed.read(), rs = cards[i].res.read();
         regEmpty = !rr.blocks.length && !rr.errors.length;
         wedEmpty = !rw.blocks.length && !rw.errors.length;
+        resEmpty = !rs.blocks.length && !rs.errors.length;
         rr.errors.forEach(function(m){ errors.push(nm + " (regular): " + m); });
         rw.errors.forEach(function(m){ errors.push(nm + " (Wednesday): " + m); });
-        regBlocks = rr.blocks; wedBlocks = rw.blocks;
+        rs.errors.forEach(function(m){ errors.push(nm + " (Resiliency): " + m); });
+        regBlocks = rr.blocks; wedBlocks = rw.blocks; resBlocks = rs.blocks;
       }
       if (regEmpty){
         if (!wedEmpty) errors.push('Week type ' + (i+1) + ': Wednesday times need regular times too');
+        if (!resEmpty) errors.push('Week type ' + (i+1) + ': Resiliency times need regular times too');
         continue;                                          // empty regular = removed
       }
       if (seenNames[nm]){ errors.push('Two week types share the name "' + nm + '"'); }
       seenNames[nm] = true;
-      if (regBlocks.length) newGroups.push({ name: nm, regular: regBlocks, wednesday: wedBlocks });
+      if (regBlocks.length) newGroups.push({ name: nm, regular: regBlocks, wednesday: wedBlocks, resiliency: resBlocks });
     }
 
     if (autoOn && newGroups.length < 2) errors.push("Week rotation needs at least two week types");
@@ -31248,6 +31391,7 @@ var Settings = (function(){
     if (autoOn){ cfg.bell.anchorMonday = f.anchor.value; cfg.bell.anchorWeekName = newAnchorName; }
     cfg.bell.skipWeeks = skipWeeks;
     cfg.bell.skipDays = skipDays;                // v7.64
+    cfg.bell.specialDays = specialDays;          // v7.71
     var oldGroups = cfg.bell.groups;
     cfg.bell.groups = newGroups;
     cfg.rosters = gatherRosters();
@@ -31926,7 +32070,7 @@ var SaveState = (function(){
             fileBells = fileCfg.bell;
           } catch(e){}
           var bellBtn = document.getElementById("verNudgeBells");
-          var pick = function(bb){ return JSON.stringify([bb.groups, bb.anchorMonday, bb.anchorWeekName, bb.autoWeek, bb.skipWeeks]); };
+          var pick = function(bb){ return JSON.stringify([bb.groups, bb.anchorMonday, bb.anchorWeekName, bb.autoWeek, bb.skipWeeks, bb.specialDays]); };
           if (!fileBells || pick(fileBells) === pick(cfg.bell)){
             bellBtn.hidden = true;               // nothing to adopt
           }
@@ -31952,6 +32096,7 @@ var SaveState = (function(){
             cfg.bell.autoWeek = fileBells.autoWeek;
             cfg.bell.skipWeeks = fileBells.skipWeeks.slice();   // v7.9
             cfg.bell.skipDays = (fileBells.skipDays || []).slice();   // v7.64
+            cfg.bell.specialDays = Object.assign({}, fileBells.specialDays || {});   // v7.71
             cfg.bell.defaultGroup = fileBells.defaultGroup;
             Bell.reResolve(null);
             Landing.refresh();

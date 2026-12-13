@@ -2,6 +2,23 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.71.0 — 2026-12-13
+
+**Resiliency times, and days on other times.** Croix: "There is early dismissal on Wednesday, Thursday and Friday this
+week. It's Wednesday schedule. And on Tuesday is resliency training. ... Add an option to the home of deckhand that has
+resiliency schedule as an option for future days."
+
+- **This week is built in.** Tuesday, Dec 15 runs the Resiliency times (Resiliency 1:31 to 2:28, the day still ends at
+  4:00). Wednesday to Friday, Dec 16 to 18 run the Wednesday times (out at 3:00). Nothing is set by hand: a board saved
+  by an older release takes these dates the first time 7.71 opens.
+- **Resiliency on the Home page.** The TODAY row has a **Resiliency times** chip beside Wednesday times. Tap it on any
+  day to run the Resiliency times for that day only; Regular times puts the day back. On a day set to Resiliency it
+  reads "Resiliency times (today)".
+- **Resiliency times for each week type.** Settings → Schedules has a third set of times under each week type,
+  Resiliency (optional), filled in for Teal Week and Black Week from the school's sheet.
+- **Days on other times.** Settings → Bells → Days on other times lists dated days that run another set of times,
+  for example `2026-12-15 resiliency, 2026-12-17 wednesday`. A pick on the TODAY row still wins for that day.
+
 ## 7.70.0 — 2026-12-11
 
 Eight things from one evening of messages after a week on the panel.
