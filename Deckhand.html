@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.72.0",
+  "appVersion": "7.72.1",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -16593,7 +16593,7 @@ var BREATH_PATTERNS = [
 var BREATH_COUNTS = [3, 5, 10, 0];                  // 0 = until it is stopped
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.72.0",
+  appVersion: "7.72.1",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -22706,7 +22706,8 @@ function makeTalk(host, wcfg){
      rocks to rest on a loosely damped spring (tilt);
    · the sides lag the seam (heave), so the weight of each body trails its edge;
    · the corners go rounder while it moves and squarer at rest;
-   · a breath is not a sine: the in eases evenly, the out lets go early and trails off long;
+   · a breath is not a sine: the in slows well before it is full, the out starts from nothing (v7.72.1, Croix: "a tad
+     fast at the top of the breath" — the out used to let go early, so the turn was over in .9 s; now it takes 1.6);
    · a hold is not a freeze: the body swells by a hair.
    Where the breath IS comes from the clock alone (at(), timestamps), so a slow frame never slows
    the class's breathing; only the wobble on top is integrated. Nothing runs while it is idle.
@@ -22718,6 +22719,8 @@ function breathAt(pattern, breaths, ms){           // pure: what to say and how 
   var tail = steps[steps.length - 1];
   var total = breaths ? LEAD + breaths * cycle - (tail[0] === "hold" ? tail[1] : 0) : Infinity;   // the last breath ends on its out
   function ease(u, p){ return 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(Math.max(0, Math.min(1, u)), p)); }
+  function easeIn(u){ return 0.4 * ease(u, 0.95) + 0.6 * u * u * (6 - 8 * u + 3 * u * u); }        // most of it early, a long soft landing
+  function easeOut(u){ return u * u * u * (10 - 15 * u + 6 * u * u); }                             // no push at either end
   if (t < LEAD) return { what: "ready", n: 0, u: t / LEAD, left: LEAD - t, secs: LEAD, level: rest + (lo - rest) * ease(t / LEAD, 1), done: false };
   if (t >= total) return { over: t - total, what: "done", n: breaths, u: 1, left: 0, secs: 0, level: lo, done: true };
   var b = t - LEAD, n = Math.floor(b / cycle), r = b - n * cycle, full = false;
@@ -22725,8 +22728,8 @@ function breathAt(pattern, breaths, ms){           // pure: what to say and how 
     var w = steps[i][0], d = steps[i][1];
     if (r < d || i === steps.length - 1){
       var u = Math.min(1, r / d), lv;
-      if (w === "in") lv = lo + (hi - lo) * ease(u, 0.95);
-      else if (w === "out") lv = hi - (hi - lo) * ease(u, 0.82);
+      if (w === "in") lv = lo + (hi - lo) * easeIn(u);
+      else if (w === "out") lv = hi - (hi - lo) * easeOut(u);
       else lv = full ? hi : lo;
       return { what: w, n: n, u: u, left: d - r, secs: d, level: lv, full: full, done: false };
     }
@@ -22816,7 +22819,7 @@ function makeBreathe(host, wcfg){
     }
     if (live){
       if (st.what === "hold" && !REDUCED) target += 0.007 * Math.sin(Math.PI * st.u) * (st.full ? 1 : 0.6);
-      var fade = Math.min(0.4, st.secs * 0.12);
+      var fade = Math.min(0.5, st.secs * 0.12);
       wordA = Math.min(1, st.u * st.secs / fade, st.left / fade);
       if (REDUCED) wordA = 1;
       setWord(WORDS[st.what]);

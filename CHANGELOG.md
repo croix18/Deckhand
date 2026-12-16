@@ -2,6 +2,12 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.72.1 — 2026-12-15
+
+**Breathe, slower at the top.** Croix: "The animation looks a tad fast at the top of the breath." The breath now slows
+before it is full and starts down from a standstill, so the turn at the top takes 1.6 seconds where it took 0.9. The
+counts are the same (4 in is still 4 seconds).
+
 ## 7.72.0 — 2026-12-15
 
 **Breathe.** Croix: "Google has this really cool animated breath taker and it's like kinda dynamic like a lung. Can you

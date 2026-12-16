@@ -30,6 +30,13 @@ test.describe("v7.72: Breathe", () => {
     ok(await page.evaluate(() => window.Deckhand.breath.at(window.Deckhand.breath.patterns[0], 0, 36e5).done === false), "no end never ends");
   });
 
+  test("v7.72.1: the breath lingers at the top — no quick turn", async ({ page, dh }) => {
+    await dh.openAt("");
+    const near = await page.evaluate(() => { const B = window.Deckhand.breath; let ms = 0;
+      for (let t = 1800; t < 11800; t += 10) if (B.at(B.patterns[0], 2, t).level > 0.76 - 0.52 * 0.03) ms += 10; return ms; });
+    ok(near > 1400 && near < 1800, "within 3% of full for " + near + " ms");
+  });
+
   test("start, pause with a tap, resume, reset, and done", async ({ page, dh }) => {
     await add(page, dh);
     await expect(page.locator(".brWord")).toHaveText("Breathe");
