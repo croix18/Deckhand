@@ -27,7 +27,7 @@
 <script id="deckhand-config" type="application/json">
 {
   "schemaVersion": 4,
-  "appVersion": "7.71.0",
+  "appVersion": "7.72.0",
   "ownerName": "Mr. Shaffer",
   "ui": { "locked": false, "motion": "auto" },
   "activeScene": "Daily Board",
@@ -1915,6 +1915,29 @@
   body.locked .snEdit, body.locked .snSetup{display:none;}
   /* v7.14 the Number Line: an SVG the finger can move things on */
   .nlWrap{width:100%; flex:1; min-height:60px; position:relative;}
+  /* ---- v7.72 BREATHE: two soft bodies share one column; the lower one is the breath ---- */
+  .w-breathe .wBody{position:relative; display:block; padding:0; overflow:hidden;}
+  .brSvg{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;}
+  .brAir{fill:var(--paleturq);}  .brLung{fill:var(--turq);}
+  .brWord{position:absolute; left:0; top:0; font-weight:900; line-height:1; letter-spacing:-.01em; color:var(--navy); white-space:nowrap;
+    pointer-events:none; transform-origin:0 0; will-change:transform, opacity;}
+  .brTap{position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; background:transparent; cursor:pointer; touch-action:manipulation;}
+  .brTap:focus-visible{outline:3px solid var(--navy); outline-offset:-6px; border-radius:18px;}
+  .brDots{position:absolute; left:0; right:0; bottom:clamp(10px, 2.4cqh, 26px); display:flex; justify-content:center; gap:clamp(8px, 1.4cqmin, 16px); pointer-events:none;
+    opacity:0; transition:opacity .5s;}
+  .w-breathe.running .brDots{opacity:1;}
+  .brDots i{width:clamp(9px, 1.7cqmin, 18px); height:clamp(9px, 1.7cqmin, 18px); border-radius:50%; background:var(--sand); transition:background .6s;}
+  .brDots i.on{background:var(--teal);}
+  .brPanel{position:absolute; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; gap:clamp(6px, 1.4cqh, 14px);
+    padding:4px 2cqw clamp(12px, 2.4cqh, 26px); pointer-events:none; transition:opacity .35s, visibility 0s;}
+  .brPanel > *{pointer-events:auto;}
+  .brPanel .chips{gap:8px;}
+  .w-breathe .chip{font-size:clamp(13px, 2.8cqw, 21px); padding:6px clamp(12px, 2.6cqw, 22px);}
+  .w-breathe.running .brPanel{opacity:0; visibility:hidden; transition:opacity .35s, visibility 0s .35s;}
+  @container (max-height: 430px){ .w-breathe .brLens{display:none;} }
+  @container (max-height: 200px){ .w-breathe .brPanel{display:none;} }   /* a tiny card is all breath: a tap starts it */
+  @media (prefers-reduced-motion: reduce){ .brPanel, .brDots, .brDots i, .w-breathe.running .brPanel{transition:none;} }
+
   .w-numline .wBody{gap:.6cqh; padding-top:.5cqh; padding-bottom:.8cqh;}
   .w-numline .nlBottom{display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap;}
   .nlSvg{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; display:block; font-family:inherit;}
@@ -4466,6 +4489,7 @@
     <symbol id="i-ccard" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h10M7 14h6"/></symbol>
     <symbol id="i-talk" viewBox="0 0 24 24"><path d="M3.5 5.5h10a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8l-3.5 3v-3h-1a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z"/><path d="M17.5 9.5h2a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2h-.5v2.5l-3-2.5h-3"/></symbol>
     <symbol id="i-stations" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M17.5 10v4M14 17.5h-4M6.5 14v-4"/></symbol>
+    <symbol id="i-breathe" viewBox="0 0 24 24"><path d="M4 6.2C4 3.9 7 3 12 3s8 .9 8 3.2S17 9.4 12 9.4 4 8.5 4 6.2z"/><path d="M4 16.2c0-3.6 3-4.9 8-4.9s8 1.3 8 4.9-3 4.8-8 4.8-8-1.2-8-4.8z"/></symbol>
     <symbol id="i-numline" viewBox="0 0 24 24"><path d="M2 14h20M5 11.5v5M9.5 11.5v5M14 11.5v5M18.5 11.5v5"/><path d="M9.5 14a4.5 4.5 0 0 1 9 0"/><circle cx="5" cy="14" r="1.6" fill="currentColor"/></symbol>
     <symbol id="i-cards" viewBox="0 0 24 24"><rect x="7" y="4" width="11" height="15" rx="2" transform="rotate(8 12.5 11.5)"/><rect x="4" y="6" width="11" height="15" rx="2"/><path d="M9.5 10.5l-1.8 2.2h3.6z"/></symbol>
     <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="8.5" cy="15.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></symbol>
@@ -5109,6 +5133,7 @@
       <button class="tile" id="addMeterBtn" type="button"><svg class="tIcon" aria-hidden="true"><use href="#i-meter"/></svg><span class="tName">Noise Meter</span><span class="tDesc">Quiet streaks, records</span></button>
       <button class="tile" id="addMusicBtn" type="button"><svg class="tIcon" aria-hidden="true"><use href="#i-music"/></svg><span class="tName">Music</span><span class="tDesc">Quiet lo-fi for work</span></button>
       <button class="tile" id="addCcardBtn" type="button"><svg class="tIcon" aria-hidden="true"><use href="#i-ccard"/></svg><span class="tName">Comment Cards</span><span class="tDesc">Warning, then the card</span></button>
+      <button class="tile" id="addBreatheBtn" type="button"><svg class="tIcon" aria-hidden="true"><use href="#i-breathe"/></svg><span class="tName">Breathe</span><span class="tDesc">In, out, together</span></button>
       <div class="menuLabel">Post</div>
       <button class="tile" id="addAgendaBtn" type="button"><svg class="tIcon" aria-hidden="true"><use href="#i-agenda"/></svg><span class="tName">Agenda</span><span class="tDesc">Today&rsquo;s plan, live</span></button>
       <button class="tile" id="addTextBtn" type="button"><svg class="tIcon" aria-hidden="true"><use href="#i-note"/></svg><span class="tName">Text Box</span><span class="tDesc">A note on the board</span></button>
@@ -16559,9 +16584,16 @@ var DEFAULT_PASSING = { on: false, side: -1, nature: "", volume: 0.5 };
 var DEFAULT_WRAPUP = { on: false, minutes: 3, prompt: "", steps: "", msg: "" };
 var WRAPUP_STEPS = "Finish the exit ticket\nPack up\nPush in your chair";
 var WRAPUP_MSG = "The teacher dismisses you, not the bell.";
+/* v7.72 BREATHE: the breaths on offer. steps = [what, seconds]; a "hold" is full after an "in", empty after an "out" */
+var BREATH_PATTERNS = [
+  { id: "calm", name: "4 in, 6 out", steps: [["in", 4], ["out", 6]] },
+  { id: "box",  name: "Box, 4 each", steps: [["in", 4], ["hold", 4], ["out", 4], ["hold", 4]] },
+  { id: "long", name: "4, 7, 8",     steps: [["in", 4], ["hold", 7], ["out", 8]] }
+];
+var BREATH_COUNTS = [3, 5, 10, 0];                  // 0 = until it is stopped
 var DEFAULTS = {
   schemaVersion: 4,
-  appVersion: "7.71.0",
+  appVersion: "7.72.0",
   ownerName: "",
   ui: { locked: false, motion: "auto", seaWeather: "varies", season: "auto" },
   activeScene: "Daily Board",
@@ -16686,7 +16718,7 @@ function sanitize(c){
       if (!isObj(w)) return;
       var ty = (["timer","stopwatch","bell","clock","picker","groups",
                  "text","work","dice","coin","spin","cards","score","qr","meter","draw","embed",
-                 "event","tally","agenda","settle","music","yt","talk","stations","numline","ccard","cadence","mathle"].indexOf(w.type) !== -1) ? w.type : null;
+                 "event","tally","agenda","settle","music","yt","talk","stations","numline","ccard","cadence","mathle","breathe"].indexOf(w.type) !== -1) ? w.type : null;
       if (!ty) return;
       /* v7.7: the settle-in card is gone — its settings move to bell.settle
          (the first card's win); v7.8: the scene's clock grows into its row */
@@ -16750,6 +16782,10 @@ function sanitize(c){
           var nm = str(cm.name, "").trim().slice(0, 16), sb = str(cm.sub, "").trim().slice(0, 60);
           if (nm || sb) wc.custom[id] = { name: nm, sub: sb };
         });
+      }
+      if (ty === "breathe"){                                                    // v7.72
+        wc.pattern = BREATH_PATTERNS.some(function(p){ return p.id === w.pattern; }) ? w.pattern : "calm";
+        wc.breaths = BREATH_COUNTS.indexOf(w.breaths) !== -1 ? w.breaths : 5;
       }
       if (ty === "dice") wc.count = Math.round(numIn(w.count, 1, 3, 2));
       if (ty === "coin") wc.count = Math.round(numIn(w.count, 1, 3, 1));        // v7.8 the probability kit
@@ -22658,6 +22694,226 @@ function makeTalk(host, wcfg){
     entryActive: function(){ return false; },
     rebuild: paint, resync: paint,
     destroy: function(){ destroyed = true; clearTimeout(tid); if (!editRow.hidden) commit(); }
+  };
+}
+
+/* ---- v7.72 BREATHE (Croix: "Google has this really cool animated breath taker and it's like kinda
+   dynamic like a lung. Can you recreate that feature in deckhand"). Two soft bodies share one
+   column and touch along one seam: the lower one is the breath (it rises on the in, sinks on the
+   out), the upper one is the air it pushes against. What makes it read as tissue and not as a
+   bar going up and down:
+   · the seam is never level — it tips as the breath moves, the other way on the next stroke, and
+     rocks to rest on a loosely damped spring (tilt);
+   · the sides lag the seam (heave), so the weight of each body trails its edge;
+   · the corners go rounder while it moves and squarer at rest;
+   · a breath is not a sine: the in eases evenly, the out lets go early and trails off long;
+   · a hold is not a freeze: the body swells by a hair.
+   Where the breath IS comes from the clock alone (at(), timestamps), so a slow frame never slows
+   the class's breathing; only the wobble on top is integrated. Nothing runs while it is idle.
+   Space or a tap starts / pauses, R resets. The controls step out while it runs. ---- */
+function breathAt(pattern, breaths, ms){           // pure: what to say and how full, ms into the run
+  var LEAD = 1.8, lo = 0.24, hi = 0.76, rest = 0.42;
+  var t = ms / 1000;
+  var steps = pattern.steps, cycle = steps.reduce(function(a, s){ return a + s[1]; }, 0);
+  var tail = steps[steps.length - 1];
+  var total = breaths ? LEAD + breaths * cycle - (tail[0] === "hold" ? tail[1] : 0) : Infinity;   // the last breath ends on its out
+  function ease(u, p){ return 0.5 - 0.5 * Math.cos(Math.PI * Math.pow(Math.max(0, Math.min(1, u)), p)); }
+  if (t < LEAD) return { what: "ready", n: 0, u: t / LEAD, left: LEAD - t, secs: LEAD, level: rest + (lo - rest) * ease(t / LEAD, 1), done: false };
+  if (t >= total) return { over: t - total, what: "done", n: breaths, u: 1, left: 0, secs: 0, level: lo, done: true };
+  var b = t - LEAD, n = Math.floor(b / cycle), r = b - n * cycle, full = false;
+  for (var i = 0; i < steps.length; i++){
+    var w = steps[i][0], d = steps[i][1];
+    if (r < d || i === steps.length - 1){
+      var u = Math.min(1, r / d), lv;
+      if (w === "in") lv = lo + (hi - lo) * ease(u, 0.95);
+      else if (w === "out") lv = hi - (hi - lo) * ease(u, 0.82);
+      else lv = full ? hi : lo;
+      return { what: w, n: n, u: u, left: d - r, secs: d, level: lv, full: full, done: false };
+    }
+    r -= d; full = w === "in" || (w === "hold" && full);
+  }
+}
+function makeBreathe(host, wcfg){
+  if (!BREATH_PATTERNS.some(function(p){ return p.id === wcfg.pattern; })) wcfg.pattern = "calm";
+  if (BREATH_COUNTS.indexOf(wcfg.breaths) === -1) wcfg.breaths = 5;
+  host.insertAdjacentHTML("beforeend",
+    '<div class="wBody">' +
+      '<svg class="brSvg" aria-hidden="true"><path class="brAir"/><path class="brLung"/></svg>' +
+      '<button class="brTap" type="button"></button>' +
+      '<div class="brWord" aria-live="polite"></div>' +
+      '<div class="brDots" aria-hidden="true"></div>' +
+      '<div class="brPanel">' +
+        '<div class="chips brPats" role="group" aria-label="Breath"></div>' +
+        '<div class="chips brLens" role="group" aria-label="How many breaths"></div>' +
+        '<div class="row"><button class="btn brGo" type="button" style="background:var(--turq); color:var(--navy)">Start</button>' +
+          '<button class="btn ghost brReset" type="button">Reset</button></div>' +
+      '</div>' +
+    '</div>');
+  var q = function(s){ return host.querySelector(s); };
+  var body = q(".wBody"), air = q(".brAir"), lung = q(".brLung"), wordEl = q(".brWord"), tap = q(".brTap");
+  var dots = q(".brDots"), panel = q(".brPanel"), goBtn = q(".brGo"), resetBtn = q(".brReset");
+  var WORDS = { idle: "Breathe", ready: "Get ready", "in": "Breathe in", hold: "Hold", out: "Breathe out", done: "Done" };
+  var REST = 0.42;
+  var startAt = null, acc = 0, phase = "idle";      // idle · run · paused · done
+  var raf = null, last = 0, destroyed = false;
+  var W = 0, H = 0, panelH = 0, wordW = 0, wordFS = 0, shown = "";
+  /* what is on the glass, easing after what it should be */
+  var level = REST, prevLevel = REST, ctl = 1, tilt = 0, tiltV = 0, heave = 0, heaveV = 0, round = 0, wordA = 1;
+
+  function pat(){ return BREATH_PATTERNS.filter(function(p){ return p.id === wcfg.pattern; })[0]; }
+  function elapsed(){ return acc + (startAt ? Date.now() - startAt : 0); }
+  function setWord(w){
+    if (w === shown) return;
+    shown = w; wordEl.textContent = w; wordW = 0;
+  }
+
+  /* one body: four corner curves between short flats. The seam edge runs along the tipped line
+     y = seam + slope·(x − cx); the far edge is level. k = how square the corners are. */
+  function bodyPath(x0, x1, far, seam, slope, sideShift, kSeam, kFar){
+    var w = x1 - x0, cx = (x0 + x1) / 2, h = seam - far, f = w * 0.09, r = function(v){ return Math.round(v * 10) / 10; };
+    var sy = function(x){ return seam + slope * (x - cx); };
+    var slide = Math.max(-0.16, Math.min(0.16, slope * 1.9)) * w * (h > 0 ? 1 : -1);   // the touch point walks toward the side that presses
+    var a = cx + slide - f, b = cx + slide + f;
+    var mid = far + h * (0.5 + sideShift), g = h * 0.015;
+    var c = function(x, y){ return r(x) + " " + r(y); };
+    return "M" + c(a, sy(a)) + "L" + c(b, sy(b)) +
+      "C" + c(b + (x1 - b) * kSeam, sy(b + (x1 - b) * kSeam)) + " " + c(x1, mid + g + (sy(x1) - mid - g) * kSeam) + " " + c(x1, mid + g) +
+      "L" + c(x1, mid - g) +
+      "C" + c(x1, mid - g + (far - mid + g) * kFar) + " " + c(cx + f + (x1 - cx - f) * kFar, far) + " " + c(cx + f, far) +
+      "L" + c(cx - f, far) +
+      "C" + c(cx - f + (x0 - cx + f) * kFar, far) + " " + c(x0, mid - g + (far - mid + g) * kFar) + " " + c(x0, mid - g) +
+      "L" + c(x0, mid + g) +
+      "C" + c(x0, mid + g + (sy(x0) - mid - g) * kSeam) + " " + c(a + (x0 - a) * kSeam, sy(a + (x0 - a) * kSeam)) + " " + c(a, sy(a)) + "Z";
+  }
+  function draw(){
+    if (!W || !H) return;
+    var pad = Math.max(10, Math.min(W, H) * 0.03), foot = Math.max(34, H * 0.07);
+    var bottom = H - (foot + (Math.max(panelH + pad * 0.6, foot) - foot) * ctl), top = pad;
+    var h = Math.max(40, bottom - top), w = Math.min(W - 2 * pad, h * 1.25);
+    var x0 = (W - w) / 2, x1 = x0 + w, seam = bottom - h * level, gap = Math.max(1, h * 0.0015);
+    var ks = 0.70 - 0.12 * round, kf = 0.70 - 0.05 * round;
+    air.setAttribute("d", bodyPath(x0, x1, top, seam - gap, tilt, heave, ks, kf));
+    lung.setAttribute("d", bodyPath(x0, x1, bottom, seam + gap, tilt, -heave, ks, kf));
+    /* the word rides in the breath: sized once for the smallest breath, grown a little with it */
+    var fs = Math.round(Math.max(16, Math.min(w * 0.125, h * 0.24 * 0.56)));
+    if (fs !== wordFS){ wordFS = fs; wordEl.style.fontSize = fs + "px"; wordW = 0; }
+    if (!wordW) wordW = wordEl.offsetWidth;
+    var sc = 0.94 + 0.22 * Math.max(0, Math.min(1, (level - 0.24) / 0.52));
+    wordEl.style.transform = "translate(" + (W / 2 - wordW * sc / 2).toFixed(1) + "px," + ((seam + bottom) / 2 - fs * sc / 2).toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
+    wordEl.style.opacity = wordA.toFixed(2);
+  }
+  function measure(){ W = body.clientWidth; H = body.clientHeight; panelH = panel.offsetHeight; wordW = 0; }
+
+  function frame(){
+    raf = null;
+    if (destroyed || document.hidden) return;
+    var t = performance.now(), dt = Math.min(0.05, Math.max(0.001, (t - last) / 1000)); last = t;
+    var st = null, target = REST, live = phase === "run", sway = 0, still = true;
+    if (phase === "run" || phase === "paused"){
+      st = breathAt(pat(), wcfg.breaths, elapsed());
+      target = st.level;
+      if (live && st.done){ finish(st.over < 2); st = null; target = REST; live = false; }
+    }
+    if (live){
+      if (st.what === "hold" && !REDUCED) target += 0.007 * Math.sin(Math.PI * st.u) * (st.full ? 1 : 0.6);
+      var fade = Math.min(0.4, st.secs * 0.12);
+      wordA = Math.min(1, st.u * st.secs / fade, st.left / fade);
+      if (REDUCED) wordA = 1;
+      setWord(WORDS[st.what]);
+      paintDots(st.n, st.what);
+      /* which way this stroke leans: in one way, out the other, swapped every breath */
+      sway = (st.what === "in" ? 1 : -1) * (st.n % 2 ? -1 : 1);
+      level = target;
+    } else {
+      wordA = 1;
+      level += (target - level) * (REDUCED ? 1 : 1 - Math.exp(-dt * 3.2));   // paused, done or reset: it drifts home
+      if (Math.abs(target - level) < 0.0008) level = target; else still = false;
+    }
+    var v = (level - prevLevel) / dt; prevLevel = level;             // column heights a second (a 4 s breath peaks near .2)
+    var sp = Math.min(1, Math.abs(v) / 0.2);
+    if (REDUCED){ tilt = heave = round = 0; ctl = live ? 0 : 1; }
+    else {
+      for (var k = 0, n = Math.ceil(dt / 0.008), d = dt / n; k < n; k++){          // small steps: the same wobble at 20 fps and 60
+        tiltV += (-9.5 * (tilt - sway * 0.058 * sp) - 1.7 * tiltV) * d; tilt += tiltV * d;
+        heaveV += (-16 * (heave - Math.max(-1, Math.min(1, v / 0.2)) * 0.06) - 3.4 * heaveV) * d; heave += heaveV * d;
+      }
+      round += (sp - round) * (1 - Math.exp(-dt * 4));
+      var ct = live ? 0 : 1;
+      ctl += (ct - ctl) * (1 - Math.exp(-dt * 5));
+      if (Math.abs(ct - ctl) < 0.002) ctl = ct; else still = false;
+      if (Math.abs(tilt) + Math.abs(tiltV) + Math.abs(heave) + Math.abs(heaveV) > 0.0015 || round > 0.01) still = false;
+      else { tilt = tiltV = heave = heaveV = round = 0; }
+    }
+    draw();
+    if (live || !still) raf = requestAnimationFrame(frame);
+  }
+  function kick(){ if (raf === null && !destroyed){ last = performance.now() - 16; raf = requestAnimationFrame(frame); } }
+
+  function buildDots(){
+    dots.innerHTML = "";
+    for (var i = 0; i < wcfg.breaths; i++) dots.appendChild(document.createElement("i"));
+  }
+  var dotN = -1;
+  function paintDots(n, what){                      // a dot fills as its breath goes out
+    var full = n + (what === "out" ? 1 : 0);
+    if (full === dotN) return;
+    dotN = full;
+    for (var i = 0; i < dots.children.length; i++) dots.children[i].classList.toggle("on", i < full);
+  }
+  function paint(){
+    host.classList.toggle("running", phase === "run");
+    host.querySelectorAll(".brPats .chip").forEach(function(c){ c.setAttribute("aria-pressed", c.dataset.p === wcfg.pattern ? "true" : "false"); });
+    host.querySelectorAll(".brLens .chip").forEach(function(c){ c.setAttribute("aria-pressed", +c.dataset.n === wcfg.breaths ? "true" : "false"); });
+    goBtn.textContent = phase === "run" ? "Pause" : phase === "paused" ? "Resume" : phase === "done" ? "Again" : "Start";
+    tap.setAttribute("aria-label", goBtn.textContent);
+    if (phase === "idle") setWord(WORDS.idle);
+    if (phase === "done") setWord(WORDS.done);
+    resetBtn.hidden = phase !== "paused";
+    measure(); draw();
+  }
+  function finish(chime){
+    startAt = null; acc = 0; phase = "done";
+    paint();
+    if (chime) try { Sound.soft(); } catch(e){}
+  }
+  function startPause(){
+    if (phase === "run"){ acc = elapsed(); startAt = null; phase = "paused"; }
+    else {
+      if (phase !== "paused"){ acc = 0; dotN = -1; buildDots(); }
+      startAt = Date.now(); phase = "run";
+    }
+    paint(); kick();
+  }
+  function reset(){ startAt = null; acc = 0; phase = "idle"; dotN = -1; paint(); kick(); }
+  BREATH_PATTERNS.forEach(function(p){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.p = p.id; b.textContent = p.name;
+    wireButton(b, function(){ wcfg.pattern = p.id; reset(); });
+    q(".brPats").appendChild(b);
+  });
+  BREATH_COUNTS.forEach(function(n){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.n = n; b.textContent = n ? n + " breaths" : "No end";
+    wireButton(b, function(){ wcfg.breaths = n; reset(); });
+    q(".brLens").appendChild(b);
+  });
+  wireButton(tap, startPause);
+  wireButton(goBtn, startPause);
+  wireButton(resetBtn, reset);
+  var ro = window.ResizeObserver ? new ResizeObserver(function(){ if (destroyed) return; measure(); draw(); }) : null;
+  if (ro){ ro.observe(body); ro.observe(panel); }
+  setWord(WORDS.idle);
+  paint();
+  return {
+    kind: "breathe",
+    label: function(){ return wcfg.label || "Breathe"; },
+    startPause: startPause, reset: reset,
+    running: function(){ return phase === "run"; },
+    state: function(){ return { phase: phase, word: shown, level: level, tilt: tilt, ctl: ctl, looping: raf !== null, ms: elapsed() }; },   // test hook
+    canEnter: function(){ return false; },
+    entryActive: function(){ return false; },
+    hide: function(){ if (phase === "run") startPause(); },        // minimized mid-breath: it waits, paused
+    show: function(){ measure(); kick(); },
+    rebuild: paint, resync: function(){ if (phase !== "idle") kick(); },
+    destroy: function(){ destroyed = true; if (raf !== null) cancelAnimationFrame(raf); if (ro) ro.disconnect(); }
   };
 }
 
@@ -28868,7 +29124,8 @@ var WIDGET_NAMES = {
   music: "Music", yt: "YouTube",
   talk: "Talk Timer", stations: "Stations", numline: "Number Line",   // v7.14
   ccard: "Comment Cards",                                             // v7.32
-  cadence: "Cadence", mathle: "Mathle"                                // v7.33
+  cadence: "Cadence", mathle: "Mathle",                               // v7.33
+  breathe: "Breathe"                                                  // v7.72
 };
 /* boards saved before v7.12 carry the old default names as labels — those are not custom names */
 var LEGACY_NAMES = { picker: ["Picker"], groups: ["Groups"], text: ["Note"], draw: ["Sketch"] };
@@ -28888,7 +29145,8 @@ var WIDGET_MAKERS = {
   music: makeMusic, yt: makeYT,
   talk: makeTalk, stations: makeStations, numline: makeNumline,  // v7.14
   ccard: makeCcard,                                              // v7.32
-  cadence: makeCadence, mathle: makeMathle                       // v7.33
+  cadence: makeCadence, mathle: makeMathle,                      // v7.33
+  breathe: makeBreathe                                           // v7.72
 };
 
 var Canvas = (function(){
@@ -29994,6 +30252,7 @@ var Canvas = (function(){
     /* v7.15 (Croix: "It should open, full size, towards the bottom of the screen"): the number
        line is a strip — the whole width, the bottom of the board (on a staged deck too) */
     if (type === "numline" && !spot){ ww = 96; wh = 42; spot = { x: 2, y: 56 }; }
+    if (type === "breathe" && !(spot && spot.w)){ ww = 30; wh = 74; }   // v7.72: room for the breath to rise
     if (type === "ccard" && !(spot && spot.w)){ ww = 38; wh = 72; }   // v7.40: a whole class of tiles a finger can find
     if (staged && !spot){
       /* over the deck: the sketch pad gets a tall LEFT half-panel
@@ -30171,7 +30430,7 @@ var Canvas = (function(){
      "addTextBtn","addWorkBtn","addDiceBtn","addCoinBtn","addSpinBtn","addCardsBtn","addScoreBtn",
      "addQrBtn","addMeterBtn","addDrawBtn","addEmbedBtn",
      "addEventBtn","addTallyBtn","addAgendaBtn",
-     "addMusicBtn","addYtBtn","addTalkBtn","addStationsBtn","addNumlineBtn","addCcardBtn","addCadenceBtn","addMathleBtn"].forEach(function(id){
+     "addMusicBtn","addYtBtn","addTalkBtn","addStationsBtn","addNumlineBtn","addCcardBtn","addCadenceBtn","addMathleBtn","addBreatheBtn"].forEach(function(id){
       $(id).disabled = locked || full;
     });
     var hasClock = activeSceneObj().widgets.some(function(w){ return w.type === "clock"; });
@@ -30603,7 +30862,7 @@ var Canvas = (function(){
        ["addTallyBtn","tally"], ["addAgendaBtn","agenda"],
        ["addMusicBtn","music"],
        ["addYtBtn","yt"],
-       ["addTalkBtn","talk"], ["addStationsBtn","stations"], ["addNumlineBtn","numline"], ["addCcardBtn","ccard"], ["addCadenceBtn","cadence"], ["addMathleBtn","mathle"]].forEach(function(pair){
+       ["addTalkBtn","talk"], ["addStationsBtn","stations"], ["addNumlineBtn","numline"], ["addCcardBtn","ccard"], ["addCadenceBtn","cadence"], ["addMathleBtn","mathle"], ["addBreatheBtn","breathe"]].forEach(function(pair){
         try { TYPE_ICON[pair[1]] = $(pair[0]).querySelector("use").getAttribute("href"); } catch(e){}
         wireButton($(pair[0]), function(){
           /* v7.41 (Croix added Comment Cards from this menu over his slides: "I forgot about the
@@ -30780,7 +31039,7 @@ var Canvas = (function(){
       try { settle = Settle.running(); } catch(e){}
       return settle || entries.some(function(en){
         var k = en.api && en.api.kind;
-        return (k === "timer" || k === "stopwatch") && en.api.running && en.api.running();   // v7.11.5: "countdown" was never a kind
+        return (k === "timer" || k === "stopwatch" || k === "breathe") && en.api.running && en.api.running();   // v7.11.5: "countdown" was never a kind
       });
     },
     /* v7.7: the settle moment needs the clock card in THIS scene */
@@ -36740,6 +36999,7 @@ window.Deckhand = {
   flash: Flash,                                 // v7.18: the minutes-left flash (tests)
   nowPlaying: NowPlaying,                       // v7.20: the pause that's always within reach (tests)
   passingMusic: PassingMusic,                   // v7.31: music between classes (tests)
+  breath: { at: breathAt, patterns: BREATH_PATTERNS },   // v7.72 (tests)
   mathleWords: MATHLE_WORDS,                    // v7.33: the vocabulary (tests)
   ccardPop: CcardPop,                           // v7.35: the quick-draw comment cards (tests)
   ccToday: CcToday,                             // v7.40: today's marks (tests)

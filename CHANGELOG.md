@@ -2,6 +2,17 @@
 
 The full per-version story lives in `docs/HANDOFF.md`; this is the short form.
 
+## 7.72.0 — 2026-12-15
+
+**Breathe.** Croix: "Google has this really cool animated breath taker and it's like kinda dynamic like a lung. Can you
+recreate that feature in deckhand".
+
+- **+ Add → Room → Breathe.** Two soft shapes press against each other: the turquoise one swells on the in and sinks on
+  the out, and the edge between them tips and rocks as it moves. Put it on the stage for the whole class.
+- **Three breaths to pick from:** 4 in, 6 out (the default); Box, 4 each; and 4, 7, 8. For 3, 5 or 10 breaths, or no end.
+- **Start, and the buttons step away.** Tap anywhere to pause. Dots at the bottom count the breaths, and a soft chime
+  ends it. Space starts and pauses, R resets.
+
 ## 7.71.0 — 2026-12-13
 
 **Resiliency times, and days on other times.** Croix: "There is early dismissal on Wednesday, Thursday and Friday this
